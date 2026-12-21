@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<Base
+  title="Blog"
+  description="All posts from the Johnson family blog."
+  nav="blog"
+>
+  <h1>Blog</h1>
+  <p class="lede">
+    Everything we've written, newest first. Posts live in the repo as
+    markdown or MDX under <code>src/content/blog/</code> — edit them there and
+    they rebuild on push.
+  </p>
+
+  {
+    posts.length === 0 && (
+      <p class="meta">
+        No posts yet — drop a <code>.md</code> or <code>.mdx</code> file into
+        <code>src/content/blog/</code>.
+      </p>
+    )
+  }
+
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li>
+          <span class="post-date">
+            {post.data.date.toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </span>
+          <a class="post-title" href={`/blog/${post.id}/`}>
+            {post.data.title}
+          </a>
+          {post.data.description && (
+            <span class="post-desc">— {post.data.description}</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Base>

@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const recent = posts.slice(0, 3);
+---
+
+<Base
+  title="Home"
+  description="The Johnson family corner of the internet: a blog, some games, and the Amway store link-out."
+  nav="home"
+>
+  <section class="hero">
+    <h1>Hi, welcome to the Johnson sites.</h1>
+    <p class="lede">
+      A small static corner of the internet for the family: writing from the
+      blog, a few games and widgets, and the Amway store link-out. Everything
+      here is hand-built with Astro and shipped as plain static HTML.
+    </p>
+  </section>
+
+  <section aria-label="Recent posts">
+    <h2>Recent posts</h2>
+    {
+      recent.length === 0 && <p class="meta">No posts yet — add one under <code>src/content/blog/</code>.</p>
+    }
+    <ul class="post-list">
+      {
+        recent.map((post) => (
+          <li>
+            <span class="post-date">
+              {post.data.date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </span>
+            <a class="post-title" href={`/blog/${post.id}/`}>
+              {post.data.title}
+            </a>
+            {post.data.description && (
+              <span class="post-desc">— {post.data.description}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="meta">
+      <a href="/blog/">All posts →</a>
+    </p>
+  </section>
+
+  <section aria-label="Explore">
+    <h2>Explore</h2>
+    <div class="card-grid">
+      <a class="card" href="/blog/">
+        <h3>Blog</h3>
+        <p>Posts from the family blog, rendered from markdown.</p>
+      </a>
+      <a class="card" href="/amway/">
+        <h3>Amway store</h3>
+        <p>Link-out page for the family Amway store and categories.</p>
+      </a>
+    </div>
+  </section>
+</Base>

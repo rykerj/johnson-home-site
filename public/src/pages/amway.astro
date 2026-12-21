@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+
+/**
+ * Amway link page — placeholder until the family store link is finalized.
+ * Later cards may replace hrefs with real store/category URLs.
+ */
+const links = [
+  {
+    title: 'Shop the store',
+    href: 'https://www.amway.com/',
+    blurb: 'Main store link-out. Swap for the personal store URL once finalized.',
+  },
+  {
+    title: 'Home & kitchen',
+    href: 'https://www.amway.com/en-us/home',
+    blurb: 'Air fresheners, cleaning, cookware — the household essentials.',
+  },
+  {
+    title: 'Health & nutrition',
+    href: 'https://www.amway.com/en-us/health-and-wellness',
+    blurb: 'Vitamins, protein, and the rest of the nutrition shelf.',
+  },
+  {
+    title: 'Beauty & personal care',
+    href: 'https://www.amway.com/en-us/beauty',
+    blurb: 'Skincare and personal care picks.',
+  },
+] as const;
+---
+
+<Base
+  title="Amway"
+  description="Link-out page for the Johnson family Amway store."
+  nav="amway"
+>
+  <h1>Amway store</h1>
+  <p class="lede">
+    The Johnson family Amway link-out. This page is a placeholder — it will
+    point at the family store once the store URL is finalized, but the layout
+    and categories are already in place.
+  </p>
+  <p class="meta">
+    <span class="badge">placeholder</span>
+    Links below are the store's public category pages until the personal store
+    link is wired in.
+  </p>
+
+  <div class="card-grid">
+    {
+      links.map((link) => (
+        <a class="card" href={link.href} rel="noopener">
+          <h2>{link.title}</h2>
+          <p>{link.blurb}</p>
+        </a>
+      ))
+    }
+  </div>
+</Base>

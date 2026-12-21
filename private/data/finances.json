@@ -1,0 +1,209 @@
+{
+  "budget_periods": [
+    {
+      "end": "2026-11-30",
+      "id": "bp-2026-11",
+      "label": "November 2026",
+      "start": "2026-11-01",
+      "targets": {
+        "dining-out": 150,
+        "entertainment": 100,
+        "fuel": 120,
+        "groceries": 900,
+        "health": 100,
+        "housing": 1450,
+        "utilities": 250
+      }
+    },
+    {
+      "end": "2026-12-31",
+      "id": "bp-2026-12",
+      "label": "December 2026",
+      "start": "2026-12-01",
+      "targets": {
+        "dining-out": 200,
+        "entertainment": 150,
+        "fuel": 120,
+        "groceries": 1100,
+        "health": 150,
+        "housing": 1450,
+        "utilities": 300
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "salary",
+      "kind": "income",
+      "name": "Salary"
+    },
+    {
+      "id": "groceries",
+      "kind": "expense",
+      "name": "Groceries"
+    },
+    {
+      "id": "dining-out",
+      "kind": "expense",
+      "name": "Dining Out"
+    },
+    {
+      "id": "utilities",
+      "kind": "expense",
+      "name": "Utilities"
+    },
+    {
+      "id": "housing",
+      "kind": "expense",
+      "name": "Housing"
+    },
+    {
+      "id": "fuel",
+      "kind": "expense",
+      "name": "Fuel"
+    },
+    {
+      "id": "entertainment",
+      "kind": "expense",
+      "name": "Entertainment"
+    },
+    {
+      "id": "health",
+      "kind": "expense",
+      "name": "Health"
+    },
+    {
+      "id": "home-improvement",
+      "kind": "expense",
+      "name": "Home Improvement"
+    }
+  ],
+  "transactions": [
+    {
+      "amount": -4200,
+      "category_id": "salary",
+      "date": "2026-11-01",
+      "description": "Biweekly paycheck — Ryker",
+      "id": "txn-0001"
+    },
+    {
+      "amount": -1980,
+      "category_id": "salary",
+      "date": "2026-11-15",
+      "description": "Biweekly paycheck — Ryker",
+      "id": "txn-0002"
+    },
+    {
+      "amount": 1450,
+      "category_id": "housing",
+      "date": "2026-11-01",
+      "description": "Monthly mortgage payment",
+      "id": "txn-0003"
+    },
+    {
+      "amount": 214.37,
+      "category_id": "groceries",
+      "date": "2026-11-04",
+      "description": "Walmart grocery run",
+      "id": "txn-0004"
+    },
+    {
+      "amount": 186.52,
+      "category_id": "groceries",
+      "date": "2026-11-11",
+      "description": "Aldi + Costco run",
+      "id": "txn-0005"
+    },
+    {
+      "amount": 231.08,
+      "category_id": "groceries",
+      "date": "2026-11-18",
+      "description": "Walmart grocery run",
+      "id": "txn-0006"
+    },
+    {
+      "amount": 88.4,
+      "category_id": "utilities",
+      "date": "2026-11-05",
+      "description": "Entergy electric bill",
+      "id": "txn-0007"
+    },
+    {
+      "amount": 142.75,
+      "category_id": "fuel",
+      "date": "2026-11-08",
+      "description": "Fuel — Exxon on Yu Bailon",
+      "id": "txn-0008"
+    },
+    {
+      "amount": 64.5,
+      "category_id": "dining-out",
+      "date": "2026-11-14",
+      "description": "Date night — pizza + ice cream",
+      "id": "txn-0009"
+    },
+    {
+      "amount": 48.99,
+      "category_id": "entertainment",
+      "date": "2026-11-21",
+      "description": "Movie tickets — Kraven the Hunter",
+      "id": "txn-0010"
+    },
+    {
+      "amount": -4200,
+      "category_id": "salary",
+      "date": "2026-12-01",
+      "description": "Biweekly paycheck — Ryker",
+      "id": "txn-0011"
+    },
+    {
+      "amount": 1450,
+      "category_id": "housing",
+      "date": "2026-12-01",
+      "description": "Monthly mortgage payment",
+      "id": "txn-0012"
+    },
+    {
+      "amount": 267.84,
+      "category_id": "groceries",
+      "date": "2026-12-03",
+      "description": "Walmart holiday grocery haul",
+      "id": "txn-0013"
+    },
+    {
+      "amount": 198.15,
+      "category_id": "home-improvement",
+      "date": "2026-12-06",
+      "description": "Christmas light kit + gutter guards",
+      "id": "txn-0014"
+    },
+    {
+      "amount": 132.6,
+      "category_id": "fuel",
+      "date": "2026-12-09",
+      "description": "Fuel — Costco",
+      "id": "txn-0015"
+    },
+    {
+      "amount": 118.24,
+      "category_id": "groceries",
+      "date": "2026-12-12",
+      "description": "Aldi weekly run",
+      "id": "txn-0016"
+    },
+    {
+      "amount": 76.3,
+      "category_id": "health",
+      "date": "2026-12-15",
+      "description": "Pharmacy — cold season supplies",
+      "id": "txn-0017"
+    },
+    {
+      "amount": -45.5,
+      "category_id": "groceries",
+      "date": "2026-12-17",
+      "description": "Return — wrong size slow cooker",
+      "id": "txn-0018"
+    }
+  ]
+}

@@ -4,7 +4,14 @@
 <h2>🎯 Goals</h2>
 <p>Goal tracker, progress bars, milestone tracking.</p>
 
-<div class="placeholder">
-    <p><em>Coming in P1.3/P2.2 — JSON data model and goal logic.</em></p>
+{% for g in goals %}
+<div class="goal-card">
+    <h3>{{ g.title }} <span class="goal-status">({{ g.status }})</span></h3>
+    <p>{{ g.description }}</p>
+    <div class="progress-track">
+        <div class="progress-fill" style="width: {{ g.progress }}%"></div>
+    </div>
+    <p class="goal-meta">{{ g.progress }}% — target {{ g.target_date }} — created {{ g.created }}</p>
 </div>
+{% endfor %}
 {% endblock %}

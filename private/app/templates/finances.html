@@ -4,7 +4,34 @@
 <h2>💰 Finances</h2>
 <p>Budget tracking, monthly categories, spending insights.</p>
 
-<div class="placeholder">
-    <p><em>Coming in P1.3/P2.1 — JSON data model and finance logic.</em></p>
-</div>
+<h3>Transactions ({{ transactions | length }})</h3>
+<table class="data-table">
+    <thead>
+        <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount ($)</th></tr>
+    </thead>
+    <tbody>
+        {% for t in transactions | sort(attribute="date") | reverse %}
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.description }}</td>
+            <td>{{ category_map.get(t.category_id, t.category_id) }}</td>
+            <td>{{ "%.2f" | format(t.amount) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Budget periods ({{ budget_periods | length }})</h3>
+<ul>
+    {% for p in budget_periods %}
+    <li><strong>{{ p.label }}</strong> ({{ p.start }} → {{ p.end }}) — {{ p.targets | length }} category targets</li>
+    {% endfor %}
+</ul>
+
+<h3>Categories ({{ categories | length }})</h3>
+<ul>
+    {% for c in categories %}
+    <li><code>{{ c.id }}</code> — {{ c.name }} <em>({{ c.kind }})</em></li>
+    {% endfor %}
+</ul>
 {% endblock %}

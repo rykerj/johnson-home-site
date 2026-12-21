@@ -17,24 +17,61 @@ FastAPI wins on async APIs and auto-docs, but this is a server-rendered dashboar
 
 ```
 private/
-├── app/              # Flask app skeleton
+├── app/              # Flask app
 │   ├── __init__.py   # app factory
 │   ├── auth.py       # Tailscale auth middleware
+│   ├── datastore.py  # load/save + validation for the JSON data domains
 │   ├── main.py       # dev entrypoint
 │   ├── routes.py     # blueprint with routes
 │   ├── templates/    # Jinja2 templates (base + pages)
 │   └── static/       # CSS
-├── data/             # JSON/markdown data files (P1.3+)
+├── data/             # JSON data files + SCHEMA.md (P1.3)
+│   ├── finances.json
+│   ├── goals.json
+│   ├── notes.json
+│   └── SCHEMA.md
+├── scripts/          # check_data.py — validate data + round-trip save
 ├── requirements.txt  # dependencies
 └── README.md         # this file
 ```
 
 Future cards will add:
 
-- **P1.3** — data model (JSON files in `data/`, loaded by routes)
 - **P1.4** — dashboard UI (sidebar nav → tables/forms, richer templates)
 - **P1.5** — OnRender deploy config (`deploy/` or root `render.yaml`)
 - **P2.1-P2.3** — module logic (finances, goals, notes)
+
+## Data model (P1.3)
+
+Three domains stored as **JSON files in the repo** — no database; changes flow
+through git (Ryker edits locally, Clizby edits in-container; deploy follows
+push). Full field docs live in `data/SCHEMA.md`:
+
+- `data/finances.json` — `categories` (id/name/kind), `transactions`
+  (id/date/amount/category_id/description), `budget_periods` (id/label/
+  start/end + per-category `targets`)
+- `data/goals.json` — `goals` (id/title/description/status/progress/
+  target_date/created)
+- `data/notes.json` — `notes` (id/title/body/tags/date)
+
+Conventions: prefixed lowercase-slug ids (`txn-0001`, `goal-0003`, `note-0002`,
+plain slugs for categories), append-only ids, ISO 8601 dates, amounts in
+dollars (positive = expense, negative = income), enum fields (`kind`,
+`status`). Files are pretty-printed with sorted keys and a trailing newline.
+
+**Load/save:** `app/datastore.py` (pure stdlib) — `load_all()`,
+`load_finances()/load_goals()/load_notes()`, matching `save_*`, explicit
+`DataError` messages, lenient-but-explicit shape validation.
+
+**Workflow caveat:** last-write-wins **per file** at the git level — two
+people editing the same domain file conflict in git; resolve by hand and
+re-run the check script.
+
+**Validate:**
+
+```bash
+private/.venv/bin/python private/scripts/check_data.py
+```
 
 ## Auth model
 
@@ -113,12 +150,12 @@ gunicorn app:app
 
 Set `AUTH_ENABLED=true` and `ALLOWED_CIDRS` to match your tailnet.
 
-## Planned structure (P1.3+)
+## Planned structure (P1.4+)
 
-- `data/` — JSON/markdown files for finances, goals, notes (edited locally and in-container; changes reach prod via git push)
-- `app/routes.py` — module logic loads JSON from `data/`, renders templates
-- `app/templates/` — dashboard UI (sidebar nav, tables, forms)
-- `deploy/` or `render.yaml` — OnRender config
+- `data/` — JSON files for finances, goals, notes (edited locally and in-container; changes reach prod via git push) — **shipped in P1.3**
+- `app/routes.py` — module logic loads JSON from `data/` via `app.datastore`, renders templates — **wired in P1.3 (light)**
+- `app/templates/` — dashboard UI (sidebar nav, tables, forms) — P1.4
+- `deploy/` or `render.yaml` — OnRender config — P1.5
 
 ## Deploy
 

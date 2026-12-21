@@ -7,17 +7,17 @@
 <div class="cards">
     <div class="card">
         <h3>💰 Finances</h3>
-        <p>Budget tracking, monthly categories, spending insights.</p>
+        <p>{{ counts.transactions }} transactions tracked across {{ counts.goals + counts.notes }} other records.</p>
         <a href="{{ url_for('main.finances') }}" class="btn">Open Finances</a>
     </div>
     <div class="card">
         <h3>🎯 Goals</h3>
-        <p>Goal tracker, progress bars, milestone tracking.</p>
+        <p>{{ counts.goals }} goals with progress and target dates.</p>
         <a href="{{ url_for('main.goals') }}" class="btn">Open Goals</a>
     </div>
     <div class="card">
         <h3>📝 Notes</h3>
-        <p>Quick notes, markdown editor, searchable archive.</p>
+        <p>{{ counts.notes }} tagged notes in the archive.</p>
         <a href="{{ url_for('main.notes') }}" class="btn">Open Notes</a>
     </div>
 </div>

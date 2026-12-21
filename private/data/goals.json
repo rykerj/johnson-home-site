@@ -1,0 +1,40 @@
+{
+  "goals": [
+    {
+      "created": "2026-02-10",
+      "description": "Build a 6-month emergency fund covering mortgage, utilities, groceries, and fuel.",
+      "id": "goal-0001",
+      "progress": 68,
+      "status": "active",
+      "target_date": "2027-06-30",
+      "title": "Emergency fund: $10,000"
+    },
+    {
+      "created": "2026-09-14",
+      "description": "Spring vegetable garden — tomatoes, peppers, zucchini, and the back-row herbs. Raised beds already ordered.",
+      "id": "goal-0002",
+      "progress": 35,
+      "status": "active",
+      "target_date": "2027-04-15",
+      "title": "Backyard garden"
+    },
+    {
+      "created": "2026-07-22",
+      "description": "Weekend camping trip for the family — Ozarks, Fishing at Bull Shoals, cabin for two nights.",
+      "id": "goal-0003",
+      "progress": 20,
+      "status": "paused",
+      "target_date": "2027-09-01",
+      "title": "Ozarks camping trip"
+    },
+    {
+      "created": "2026-11-02",
+      "description": "Full C7 LED light setup on the roofline and driveway columns, timer + smart plug.",
+      "id": "goal-0004",
+      "progress": 100,
+      "status": "done",
+      "target_date": "2026-12-15",
+      "title": "Christmas light display"
+    }
+  ]
+}

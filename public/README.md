@@ -29,7 +29,7 @@ public/
 │   ├── layouts/Base.astro  # html shell: header nav, footer, meta
 │   ├── pages/
 │   │   ├── index.astro         # homepage: hero, recent posts, explore cards
-│   │   ├── amway.astro         # Amway store link page (placeholder links)
+│   │   ├── amway.astro         # Amway link page (family store slot + brand/category links)
 │   │   └── blog/
 │   │       ├── index.astro     # blog index (published posts, newest first)
 │   │       └── [slug].astro    # individual post pages (dynamic route)
@@ -64,6 +64,22 @@ description: One-line summary # optional; used on cards and meta description
 Posts are markdown or MDX (the `@astrojs/mdx` integration is enabled), so MDX
 components/HTML elements work inside posts.
 
+## Amway link page
+
+`src/pages/amway.astro` is the family's link-out to the Amway store (nav: Amway).
+It carries:
+
+- A **family store** slot at the top — the featured card links to the family's
+  personal Amway store URL.
+- A grid of **brand & category** links (Nutrilite, Artistry, Amway Home, iCook,
+  GH, Atmosphere, eSpring, full catalog) pointing at verified amway.com pages
+  (site nav uses `/en_US/` paths).
+
+**Pending owner step:** the family's personal store URL is unknown (Ryker to
+supply). Set `FAMILY_STORE_URL` near the top of `src/pages/amway.astro` to the
+store URL — the featured card flips from the "link coming soon" placeholder to
+a live link automatically. Until then, every other link on the page is real.
+
 ## Conventions for later cards
 
 - **P3.1 posting workflow** — posts live in this repo; publish = commit + push.
@@ -75,4 +91,5 @@ components/HTML elements work inside posts.
 ## Status
 
 Scaffolded and verified (P1.6): `npm run build` exits 0, dev server renders
-`/`, `/blog/<post>/`, and `/amway/`.
+`/`, `/blog/<post>/`, and `/amway/`. Amway link page finalized (P1.7): styled
+link-out with the family store slot pending the owner's store URL.

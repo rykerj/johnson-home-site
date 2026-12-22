@@ -3,6 +3,12 @@
 One JSON document per data domain. Files are committed to the repo and flow
 through git — there is no database. Three domains:
 
+> **Seed-fixture status (Dec 2026):** these files are seed/sample fixtures,
+> not the runtime source of truth. The data layer moves to a self-hosted
+> Postgres (P2.4 + self-host infra); the app reads the database, and these
+> files only bootstrap it. Keep them as obvious samples — real data never
+> lands in the repo.
+
 | Domain    | File             | Contents                                        |
 |-----------|------------------|-------------------------------------------------|
 | Finances  | `finances.json`  | categories, transactions, budget_periods       |

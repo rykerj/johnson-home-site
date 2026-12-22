@@ -2,36 +2,120 @@
 
 {% block content %}
 <h2>💰 Finances</h2>
-<p>Budget tracking, monthly categories, spending insights.</p>
+<p>Transactions, category totals, and budget periods vs actuals.</p>
 
-<h3>Transactions ({{ transactions | length }})</h3>
+<div class="summary-strip">
+    <div class="summary-card">
+        <span class="summary-label">Total spend</span>
+        <strong class="summary-value">{{ total_spend|money }}</strong>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Total income</span>
+        <strong class="summary-value">{{ total_income|money }}</strong>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Net</span>
+        <strong class="summary-value {% if total_income - total_spend >= 0 %}amount-income{% else %}amount-expense{% endif %}">
+            {{ (total_income - total_spend)|money }}
+        </strong>
+    </div>
+</div>
+
+<h3>Add transaction</h3>
+<form method="post" action="{{ url_for('main.transaction_add') }}" class="form-panel">
+    <div class="form-grid">
+        <label class="field">
+            <span>Date</span>
+            <input type="date" name="date" value="{{ today }}" required>
+        </label>
+        <label class="field">
+            <span>Amount ($)</span>
+            <input type="number" name="amount" step="0.01" min="0" placeholder="42.50" required>
+        </label>
+        <label class="field">
+            <span>Category</span>
+            <select name="category_id" required>
+                {% for c in categories %}
+                <option value="{{ c.id }}">{{ c.name }} ({{ c.kind }})</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field field-wide">
+            <span>Description</span>
+            <input type="text" name="description" placeholder="Walmart grocery run" required>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Add transaction</button>
+        <span class="hint">Income categories are stored as negative amounts automatically.</span>
+    </div>
+</form>
+
+<h3>Budget periods vs actuals</h3>
+{% for pv in budget_view %}
+<div class="period-block{% if pv.current %} current{% endif %}">
+    <h4>
+        {{ pv.period.label }}
+        {% if pv.current %}<span class="badge-current">current</span>{% endif %}
+        <span class="muted">{{ pv.period.start }} → {{ pv.period.end }}</span>
+    </h4>
+    <table class="data-table budget-table">
+        <thead>
+            <tr><th>Category</th><th>Target</th><th>Actual</th><th>Remaining</th></tr>
+        </thead>
+        <tbody>
+            {% for r in pv.rows %}
+            <tr class="{% if r.remaining < 0 %}row-over{% endif %}">
+                <td>{{ r.category }}</td>
+                <td>{{ r.target|money }}</td>
+                <td>{{ r.actual|money }}</td>
+                <td class="{% if r.remaining < 0 %}over{% else %}under{% endif %}">{{ r.remaining|money }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+
+<h3>Category totals</h3>
 <table class="data-table">
     <thead>
-        <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount ($)</th></tr>
+        <tr><th>Category</th><th>Kind</th><th>Spend</th><th>Income</th></tr>
     </thead>
     <tbody>
-        {% for t in transactions | sort(attribute="date") | reverse %}
+        {% for row in category_totals %}
         <tr>
-            <td>{{ t.date }}</td>
-            <td>{{ t.description }}</td>
-            <td>{{ category_map.get(t.category_id, t.category_id) }}</td>
-            <td>{{ "%.2f" | format(t.amount) }}</td>
+            <td>{{ row.name }} <span class="muted"><code>{{ row.id }}</code></span></td>
+            <td><span class="kind-badge kind-{{ row.kind }}">{{ row.kind }}</span></td>
+            <td>{{ row.spend|money }}</td>
+            <td>{% if row.income %}{{ row.income|money }}{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
 
-<h3>Budget periods ({{ budget_periods | length }})</h3>
-<ul>
-    {% for p in budget_periods %}
-    <li><strong>{{ p.label }}</strong> ({{ p.start }} → {{ p.end }}) — {{ p.targets | length }} category targets</li>
-    {% endfor %}
-</ul>
-
-<h3>Categories ({{ categories | length }})</h3>
-<ul>
-    {% for c in categories %}
-    <li><code>{{ c.id }}</code> — {{ c.name }} <em>({{ c.kind }})</em></li>
-    {% endfor %}
-</ul>
+<h3>Transactions ({{ transactions|length }})</h3>
+<table class="data-table">
+    <thead>
+        <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.description }}</td>
+            <td>{{ category_map.get(t.category_id, t.category_id) }}</td>
+            <td class="{% if t.amount < 0 %}amount-income{% else %}amount-expense{% endif %}">
+                {{ t.amount|money }}
+            </td>
+            <td class="cell-actions">
+                <form method="post" action="{{ url_for('main.transaction_delete', txn_id=t.id) }}"
+                      onsubmit="return confirm('Delete {{ t.id }} — {{ t.description }}?')">
+                    <button type="submit" class="btn-mini" title="Delete {{ t.id }}">✕</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}

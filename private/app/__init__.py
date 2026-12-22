@@ -19,11 +19,12 @@ import os
 from flask import Flask
 
 from app.auth import TailscaleAuth
-from app.routes import main as main_bp
+from app.routes import fmt_money, main as main_bp
 
 
 def create_app() -> Flask:
     app = Flask(__name__, static_folder="static", template_folder="templates")
+    app.jinja_env.filters["money"] = fmt_money
 
     # Load config from environment
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-me")

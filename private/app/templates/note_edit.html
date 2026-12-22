@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📝 Edit note</h2>
+<p><a href="{{ url_for('main.notes') }}">&larr; Back to notes</a></p>
+
+<form method="post" action="{{ url_for('main.note_edit', note_id=note.id) }}" class="form-panel">
+    <div class="form-grid">
+        <label class="field field-wide">
+            <span>Title</span>
+            <input type="text" name="title" value="{{ note.title }}" required>
+        </label>
+        <label class="field">
+            <span>Date</span>
+            <input type="date" name="date" value="{{ note.date }}" required>
+        </label>
+        <label class="field">
+            <span>Tags (comma-separated)</span>
+            <input type="text" name="tags" value="{{ note.tags|join(', ') }}">
+        </label>
+        <label class="field field-wide">
+            <span>Body</span>
+            <textarea name="body" rows="8">{{ note.body }}</textarea>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Save note</button>
+        <a class="btn btn-ghost" href="{{ url_for('main.notes') }}">Cancel</a>
+        <span class="hint"><code>{{ note.id }}</code></span>
+    </div>
+</form>
+{% endblock %}

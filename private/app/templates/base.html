@@ -15,16 +15,16 @@
                 <p class="tagline">Home Dashboard</p>
             </div>
             <nav class="sidebar-nav">
-                <a href="{{ url_for('main.index') }}" class="nav-item {% if request.endpoint == 'main.index' %}active{% endif %}">
+                <a href="{{ url_for('main.index') }}\ {% if request.endpoint == 'main.index' %}active{% endif %}">
                     <span class="nav-icon">🏠</span> Home
                 </a>
-                <a href="{{ url_for('main.finances') }}" class="nav-item {% if request.endpoint == 'main.finances' %}active{% endif %}">
+                <a href="{{ url_for('main.finances') }}\ {% if request.endpoint in ('main.finances', 'main.transaction_add', 'main.transaction_delete') %}active{% endif %}">
                     <span class="nav-icon">💰</span> Finances
                 </a>
-                <a href="{{ url_for('main.goals') }}" class="nav-item {% if request.endpoint == 'main.goals' %}active{% endif %}">
+                <a href="{{ url_for('main.goals') }}\ {% if request.endpoint in ('main.goals', 'main.goal_add', 'main.goal_update') %}active{% endif %}">
                     <span class="nav-icon">🎯</span> Goals
                 </a>
-                <a href="{{ url_for('main.notes') }}" class="nav-item {% if request.endpoint == 'main.notes' %}active{% endif %}">
+                <a href="{{ url_for('main.notes') }}\ {% if request.endpoint in ('main.notes', 'main.note_add', 'main.note_edit', 'main.note_delete') %}active{% endif %}">
                     <span class="nav-icon">📝</span> Notes
                 </a>
             </nav>
@@ -35,6 +35,15 @@
 
         <!-- Main Content -->
         <main class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
             {% block content %}
             <h2>{{ title }}</h2>
             <p>Welcome to the private home dashboard.</p>

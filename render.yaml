@@ -1,0 +1,29 @@
+# Render blueprint — Johnson Sites private dashboard.
+# Spec: https://render.com/docs/blueprint-spec
+#
+# Monorepo layout: private/ (Flask dashboard) + public/ (Astro blog).
+# Only the private service lives on Render; the public site deploys
+# separately via GitHub Pages (card P4.2), not through this blueprint.
+#
+# First deploy: either let Render pick this blueprint up from the repo
+# root (Ryker merges develop -> main, then creates the service from the
+# blueprint), or create the service manually per private/DEPLOY.md.
+services:
+  - type: web
+    name: johnson-private-dashboard
+    runtime: python
+    region: oregon
+    plan: starter # cheapest always-on web service; change freely
+    rootDir: private
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:${PORT:-8000}
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true # Render generates a random value at deploy
+      - key: AUTH_ENABLED
+        value: "true" # Tailscale-only auth (P4.3); set "false" to bypass
+      - key: ALLOWED_CIDRS
+        value: 100.64.0.0/10 # Tailscale CGNAT range
+      - key: AUTH_BYPASS_CIDRS
+        value: 127.0.0.0/8,::1/128

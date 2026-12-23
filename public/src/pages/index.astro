@@ -38,7 +38,7 @@ const recent = posts.slice(0, 3);
                 day: 'numeric',
               })}
             </span>
-            <a class="post-title" href={`/blog/${post.id}/`}>
+            <a class="post-title" href={`${import.meta.env.BASE_URL}blog/${post.id}/`}>
               {post.data.title}
             </a>
             {post.data.description && (
@@ -49,18 +49,18 @@ const recent = posts.slice(0, 3);
       }
     </ul>
     <p class="meta">
-      <a href="/blog/">All posts →</a>
+      <a href={`${import.meta.env.BASE_URL}blog/`}>All posts →</a>
     </p>
   </section>
 
   <section aria-label="Explore">
     <h2>Explore</h2>
     <div class="card-grid">
-      <a class="card" href="/blog/">
+      <a class="card" href={`${import.meta.env.BASE_URL}blog/`}>
         <h3>Blog</h3>
         <p>Posts from the family blog, rendered from markdown.</p>
       </a>
-      <a class="card" href="/amway/">
+      <a class="card" href={`${import.meta.env.BASE_URL}amway/`}>
         <h3>Amway store</h3>
         <p>Link-out page for the family Amway store and categories.</p>
       </a>

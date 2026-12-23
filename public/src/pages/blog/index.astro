@@ -39,7 +39,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
               day: 'numeric',
             })}
           </span>
-          <a class="post-title" href={`/blog/${post.id}/`}>
+          <a class="post-title" href={`${import.meta.env.BASE_URL}blog/${post.id}/`}>
             {post.data.title}
           </a>
           {post.data.description && (

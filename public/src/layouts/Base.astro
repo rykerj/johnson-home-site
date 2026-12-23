@@ -5,7 +5,7 @@ interface Props {
   title: string;
   description?: string;
   /** Path of the nav section that owns this page, for aria-current highlighting. */
-  nav?: 'home' | 'blog' | 'amway' | 'games';
+  nav?: 'home' | 'blog' | 'amway' | 'games' | 'widgets';
 }
 
 const { title, description, nav } = Astro.props;
@@ -14,6 +14,7 @@ const navItems = [
   { href: '/', label: 'Home', key: 'home' },
   { href: '/blog/', label: 'Blog', key: 'blog' },
   { href: '/games/', label: 'Games', key: 'games' },
+  { href: '/widgets/', label: 'Widgets', key: 'widgets' },
   { href: '/amway/', label: 'Amway', key: 'amway' },
 ] as const;
 ---

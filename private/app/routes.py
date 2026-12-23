@@ -12,6 +12,7 @@ GET pages:
 POST routes (Post/Redirect/Get — every handler redirects back to its page,
 so a refresh never double-posts):
 - ``/finances/transaction/add``          add a transaction
+- ``/finances/transaction/<id>/edit``    edit a transaction (GET renders the editor)
 - ``/finances/transaction/<id>/delete``  delete a transaction
 - ``/goals/goal/add``                    add a goal
 - ``/goals/goal/<id>/update``            update goal progress/status
@@ -333,6 +334,64 @@ def transaction_add():
     data["transactions"].append(txn)
     datastore.save_finances(data)
     flash(f"Added {txn['id']} — {description}", "success")
+    return redirect(url_for("main.finances"))
+
+
+@main.route("/finances/transaction/<txn_id>/edit", methods=["GET", "POST"])
+def txn_edit(txn_id: str):
+    """GET renders the editor; POST saves it (PRG redirect back to /finances)."""
+    data = datastore.load_finances()
+    kind_map = {c["id"]: c["kind"] for c in data["categories"]}
+    txn = next((t for t in data["transactions"] if t["id"] == txn_id), None)
+    if txn is None:
+        flash(f"{txn_id}: no such transaction", "error")
+        return redirect(url_for("main.finances"))
+
+    if request.method == "GET":
+        return render_template(
+            "txn_edit.html",
+            title="Edit Transaction",
+            txn=txn,
+            categories=data["categories"],
+            txn_amount=abs(txn["amount"]),
+        )
+
+    txn_date = _form("date")
+    amount = _parse_amount(_form("amount"))
+    category_id = _form("category_id")
+    description = _form("description")
+
+    errors: list[str] = []
+    if not _is_iso_date(txn_date):
+        errors.append("Date must be an ISO date (YYYY-MM-DD).")
+    if amount is None:
+        errors.append("Amount must be a number (dollars).")
+    if category_id not in kind_map:
+        errors.append("Category is required and must exist.")
+    if not description:
+        errors.append("Description is required.")
+    if errors:
+        _flash_all(errors)
+        return render_template(
+            "txn_edit.html",
+            title="Edit Transaction",
+            txn=txn,
+            categories=data["categories"],
+            txn_amount=abs(txn["amount"]),
+        )
+    assert amount is not None  # guaranteed by the error checks above
+
+    # Sign convention: positive = expense, negative = income. Income
+    # categories are entered as positive amounts and stored negated.
+    if kind_map[category_id] == "income" and amount > 0:
+        amount = -amount
+
+    txn["date"] = txn_date
+    txn["amount"] = round(amount, 2)
+    txn["category_id"] = category_id
+    txn["description"] = description
+    datastore.save_finances(data)
+    flash(f"Saved {txn_id} — {description}", "success")
     return redirect(url_for("main.finances"))
 
 

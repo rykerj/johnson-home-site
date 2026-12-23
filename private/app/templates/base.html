@@ -18,7 +18,7 @@
                 <a href="{{ url_for('main.index') }}\ {% if request.endpoint == 'main.index' %}active{% endif %}">
                     <span class="nav-icon">🏠</span> Home
                 </a>
-                <a href="{{ url_for('main.finances') }}\ {% if request.endpoint in ('main.finances', 'main.transaction_add', 'main.transaction_delete') %}active{% endif %}">
+                <a href="{{ url_for('main.finances') }}\ {% if request.endpoint in ('main.finances', 'main.transaction_add', 'main.transaction_delete', 'main.txn_edit') %}active{% endif %}">
                     <span class="nav-icon">💰</span> Finances
                 </a>
                 <a href="{{ url_for('main.goals') }}\ {% if request.endpoint in ('main.goals', 'main.goal_add', 'main.goal_update') %}active{% endif %}">

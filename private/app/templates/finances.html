@@ -109,6 +109,7 @@
                 {{ t.amount|money }}
             </td>
             <td class="cell-actions">
+                <a class="btn-mini" href="{{ url_for('main.txn_edit', txn_id=t.id) }}" title="Edit {{ t.id }}">✎</a>
                 <form method="post" action="{{ url_for('main.transaction_delete', txn_id=t.id) }}"
                       onsubmit="return confirm('Delete {{ t.id }} — {{ t.description }}?')">
                     <button type="submit" class="btn-mini" title="Delete {{ t.id }}">✕</button>

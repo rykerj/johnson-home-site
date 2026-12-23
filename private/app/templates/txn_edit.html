@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>✏️ Edit transaction</h2>
+<p><a href="{{ url_for('main.finances') }}">&larr; Back to finances</a></p>
+
+<form method="post" action="{{ url_for('main.txn_edit', txn_id=txn.id) }}" class="form-panel">
+    <div class="form-grid">
+        <label class="field">
+            <span>Date</span>
+            <input type="date" name="date" value="{{ txn.date }}" required>
+        </label>
+        <label class="field">
+            <span>Amount ($)</span>
+            <input type="number" name="amount" step="0.01" min="0" value="{{ txn_amount }}" required>
+        </label>
+        <label class="field">
+            <span>Category</span>
+            <select name="category_id" required>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if c.id == txn.category_id %}selected{% endif %}>{{ c.name }} ({{ c.kind }})</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field field-wide">
+            <span>Description</span>
+            <input type="text" name="description" value="{{ txn.description }}" required>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Save changes</button>
+        <a class="btn btn-ghost" href="{{ url_for('main.finances') }}">Cancel</a>
+        <span class="hint">Income categories are stored as negative amounts automatically. <code>{{ txn.id }}</code></span>
+    </div>
+</form>
+{% endblock %}

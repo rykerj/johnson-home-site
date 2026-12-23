@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { withBase } from '../lib/links.js';
 
 interface Props {
   title: string;
@@ -30,11 +31,11 @@ const navItems = [
   <body>
     <header class="site-header">
       <div class="inner">
-        <a class="brand" href="/">Johnson Sites</a>
+        <a class="brand" href={withBase('/')}>Johnson Sites</a>
         <nav class="site-nav" aria-label="Main navigation">
           {
             navItems.map((item) => (
-              <a href={item.href} aria-current={nav === item.key ? 'page' : undefined}>
+              <a href={withBase(item.href)} aria-current={nav === item.key ? 'page' : undefined}>
                 {item.label}
               </a>
             ))

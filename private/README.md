@@ -161,3 +161,28 @@ Set `AUTH_ENABLED=true` and `ALLOWED_CIDRS` to match your tailnet.
 
 - Hosted on **OnRender**, auto-deploy on git push.
 - **Tailscale-only access** first (no public auth). Cloudflare Access is opt-in later.
+
+## Backups
+
+Host-side scripts (run where the compose containers run — the agent
+container has no docker):
+
+- `scripts/backup.sh` — nightly `pg_dump` of `johnson-postgres` into a
+  staging dir, retention (7 newest nightly + 1 weekly snapshot per week
+  bucket for the last 4 weeks), optional off-box copy (`BACKUP_OFFBOX=r2`
+  via rclone, or `BACKUP_OFFBOX=rsync` via rsync — off-box destination is
+  a Ryker decision; staging-only works until then). Lockfile-guarded.
+- `scripts/restore-drill.sh` — quarterly drill: newest dump → scratch
+  postgres container → per-table row-count comparison against prod →
+  scratch dropped. Exits non-zero on mismatch.
+- `scripts/retention.sh` + `scripts/test_retention.sh` — retention logic
+  and its unit test (12 fake dumps, 2/week over 6 weeks → asserts 10 kept).
+
+Cron wiring (host crontab):
+
+```
+0 3 * * * BACKUP_DIR=/var/backups/johnson /path/to/private/scripts/backup.sh
+```
+
+Quarterly drill: run `restore-drill.sh` manually after any schema change
+or on a schedule (e.g. first Sunday of the quarter).

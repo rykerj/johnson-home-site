@@ -1,7 +1,8 @@
 # public/ — Astro blog (the public site)
 
 Public family blog built with Astro. Static output, no auth, no tracking.
-Built in card **P1.6**; deployed to GitHub Pages in a later card (P4.2).
+GitHub Actions builds `public/` and deploys it to GitHub Pages on pushes to
+`main`.
 
 ## Run it
 
@@ -106,8 +107,9 @@ is a future nicety, not a requirement.
 
 - **P3.2 games / P3.3 widgets / P3.4 animations** — new pages under `src/pages/`
   (games as islands: `client:*` directives inside `.astro` files).
-- **P4.2 deploy** — set the real `site` URL in `astro.config.mjs` (and `base`
-  if served from a subpath), then ship `dist/` to GitHub Pages.
+- **Pages deploy** — the workflow in `.github/workflows/deploy-public.yml` builds
+  and publishes `dist/`. In repository settings, set Pages' build source to
+  **GitHub Actions**.
 
 ## Status
 

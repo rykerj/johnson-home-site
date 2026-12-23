@@ -1,0 +1,67 @@
+{
+  "budget_periods": [
+    {
+      "end": "2026-12-31",
+      "id": "bp-2026-12",
+      "label": "December 2026",
+      "start": "2026-12-01",
+      "targets": {
+        "fuel": 100,
+        "groceries": 800,
+        "housing": 1200
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "salary",
+      "kind": "income",
+      "name": "Salary"
+    },
+    {
+      "id": "groceries",
+      "kind": "expense",
+      "name": "Groceries"
+    },
+    {
+      "id": "fuel",
+      "kind": "expense",
+      "name": "Fuel"
+    },
+    {
+      "id": "housing",
+      "kind": "expense",
+      "name": "Housing"
+    }
+  ],
+  "transactions": [
+    {
+      "amount": -2500,
+      "category_id": "salary",
+      "date": "2026-12-01",
+      "description": "Sample paycheck (seed data)",
+      "id": "txn-0001"
+    },
+    {
+      "amount": 1200,
+      "category_id": "housing",
+      "date": "2026-12-01",
+      "description": "Sample mortgage payment (seed data)",
+      "id": "txn-0002"
+    },
+    {
+      "amount": 85.5,
+      "category_id": "groceries",
+      "date": "2026-12-08",
+      "description": "Sample grocery run (seed data)",
+      "id": "txn-0003"
+    },
+    {
+      "amount": 40,
+      "category_id": "fuel",
+      "date": "2026-12-15",
+      "description": "Sample fuel stop (seed data)",
+      "id": "txn-0004"
+    }
+  ]
+}

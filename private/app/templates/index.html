@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Home Dashboard</h2>
+<p>Private home dashboard for the Johnson family. Three data domains: <strong>finances</strong>, <strong>goals</strong>, and <strong>notes</strong>.</p>
+
+<div class="cards">
+    <div class="card">
+        <h3>💰 Finances</h3>
+        <p>{{ counts.transactions }} transactions tracked across {{ counts.goals + counts.notes }} other records.</p>
+        <a href="{{ url_for('main.finances') }}" class="btn">Open Finances</a>
+    </div>
+    <div class="card">
+        <h3>🎯 Goals</h3>
+        <p>{{ counts.goals }} goals with progress and target dates.</p>
+        <a href="{{ url_for('main.goals') }}" class="btn">Open Goals</a>
+    </div>
+    <div class="card">
+        <h3>📝 Notes</h3>
+        <p>{{ counts.notes }} tagged notes in the archive.</p>
+        <a href="{{ url_for('main.notes') }}" class="btn">Open Notes</a>
+    </div>
+</div>
+{% endblock %}

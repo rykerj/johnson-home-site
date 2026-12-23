@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Path of the nav section that owns this page, for aria-current highlighting. */
+  nav?: 'home' | 'blog' | 'amway';
+}
+
+const { title, description, nav } = Astro.props;
+
+const navItems = [
+  { href: '/', label: 'Home', key: 'home' },
+  { href: '/blog/', label: 'Blog', key: 'blog' },
+  { href: '/amway/', label: 'Amway', key: 'amway' },
+] as const;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Johnson Sites</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <a class="brand" href="/">Johnson Sites</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          {
+            navItems.map((item) => (
+              <a href={item.href} aria-current={nav === item.key ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="inner">
+        <p>
+          The Johnson family corner of the internet — blog, games, and the Amway
+          store link-out. Static site, no tracking.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

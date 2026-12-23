@@ -1,0 +1,180 @@
+---
+import Base from '../layouts/Base.astro';
+
+/**
+ * Amway link page (P1.7) — the family's link-out to the Amway store.
+ *
+ * Family store slot: paste the family's personal Amway store URL into
+ * FAMILY_STORE_URL once Ryker has it. The featured card below flips from
+ * an intentional "link coming soon" placeholder to a live link
+ * automatically — no other edits needed.
+ *
+ * Brand/category hrefs are verified against amway.com's own site
+ * navigation (site nav uses /en_US/ paths; checked 2026-12-21 against
+ * the site's published nav). Blurb copy paraphrases the store's own
+ * brand tiles.
+ */
+const FAMILY_STORE_URL: string | null = null; // TODO(P1.7): owner store URL
+
+const links = [
+  {
+    title: 'Nutrilite',
+    tag: 'Health & nutrition',
+    href: 'https://www.amway.com/en_US/nutrilite',
+    blurb:
+      'Plant-based vitamins and supplements crafted using Earth’s best nutrients.',
+  },
+  {
+    title: 'Artistry',
+    tag: 'Skincare & makeup',
+    href: 'https://www.amway.com/en_US/artistry',
+    blurb:
+      'Skin care and makeup powered by plants and amplified by science.',
+  },
+  {
+    title: 'Amway Home',
+    tag: 'Cleaning',
+    href: 'https://www.amway.com/en_US/amway-home',
+    blurb:
+      'Effective, greener cleaning power for all home spaces — safer and gentler.',
+  },
+  {
+    title: 'iCook',
+    tag: 'Cookware',
+    href: 'https://www.amway.com/en_US/icook',
+    blurb:
+      'Cookware technology for easier cleanups and healthier cooking.',
+  },
+  {
+    title: 'GH bath & body',
+    tag: 'Bath & body care',
+    href: 'https://www.amway.com/en_US/gh',
+    blurb:
+      'Plant-based bath & body care that reveals healthy-looking skin for the whole family.',
+  },
+  {
+    title: 'Atmosphere',
+    tag: 'Air filtration',
+    href: 'https://www.amway.com/en_US/atmosphere',
+    blurb:
+      'Room-air filtration that removes airborne contaminants and odors.',
+  },
+  {
+    title: 'eSpring',
+    tag: 'Water filtration',
+    href: 'https://www.amway.com/en_US/espring',
+    blurb:
+      'Clean, clear, fresh-tasting water from UV water filtration systems.',
+  },
+  {
+    title: 'Full catalog',
+    tag: 'Shop everything',
+    href: 'https://www.amway.com/',
+    blurb:
+      'The whole Amway catalog — every brand, category, and the current deals.',
+  },
+] as const;
+---
+
+<Base
+  title="Amway"
+  description="Link-out page for the Johnson family Amway store: brand and category links, plus the family store."
+  nav="amway"
+>
+  <section class="hero">
+    <h1>Amway store</h1>
+    <p class="lede">
+      The Johnsons’ link-out to the Amway store — the brands and categories we
+      actually use, plus a slot for the family’s personal store link. Links go
+      straight to amway.com; no tracking, no affiliate games.
+    </p>
+  </section>
+
+  <section aria-label="Family store">
+    <h2>Family store</h2>
+    {
+      FAMILY_STORE_URL ? (
+        <a class="card store-card" href={FAMILY_STORE_URL} rel="noopener">
+          <span class="badge">family store</span>
+          <h3>Shop the Johnsons’ Amway store</h3>
+          <p>
+            The family’s personal Amway store — our picks, our shelves, straight
+            from the source.
+          </p>
+        </a>
+      ) : (
+        <div class="card store-card store-card--pending">
+          <span class="badge">link coming soon</span>
+          <h3>Shop the Johnsons’ Amway store</h3>
+          <p>
+            The family’s personal store link will live here once it’s set —
+            until then, everything below still works.
+          </p>
+        </div>
+      )
+    }
+  </section>
+
+  <section aria-label="Brands and categories">
+    <h2>Brands &amp; categories</h2>
+    <div class="card-grid">
+      {
+        links.map((link) => (
+          <a class="card" href={link.href} rel="noopener">
+            <span class="card-tag">{link.tag}</span>
+            <h3>{link.title}</h3>
+            <p>{link.blurb}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <p class="meta store-note">
+    Category links point at amway.com’s public pages. The family store link is
+    the one thing still pending — see <code>src/pages/amway.astro</code>.
+  </p>
+</Base>
+
+<style>
+  /* Featured family-store slot: tinted card that reads as intentional
+     whether it's a live link or the pending placeholder. */
+  .store-card {
+    display: block;
+    max-width: 40ch;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .store-card--pending {
+    border-style: dashed;
+  }
+
+  .store-card h3 {
+    margin-top: 0.5rem;
+  }
+
+  .store-card p {
+    color: var(--ink);
+  }
+
+  /* Small kicker above card titles in the category grid. */
+  .card-tag {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .store-note {
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 560px) {
+    .store-card {
+      max-width: none;
+    }
+  }
+</style>

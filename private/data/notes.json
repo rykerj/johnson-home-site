@@ -1,0 +1,14 @@
+{
+  "notes": [
+    {
+      "body": "This is placeholder seed data. It exists so the schema, validator, and seed-import script (P2.4) have something obvious to work against. Real data lives in Postgres, never in the repo.",
+      "date": "2026-12-22",
+      "id": "note-0001",
+      "tags": [
+        "seed",
+        "sample"
+      ],
+      "title": "Sample note — seed data"
+    }
+  ]
+}

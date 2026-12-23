@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📝 Notes</h2>
+<p>Chronological notes with tags. Filter by tag, edit, or delete.</p>
+
+<div class="tag-filters">
+    <a href="{{ url_for('main.notes') }}\" class="tag-filter{% if not active_tag %} active{% endif %}">All</a>
+    {% for tag in all_tags %}
+    <a href="{{ url_for('main.notes', tag=tag) }}\" class="tag-filter{% if active_tag == tag %} active{% endif %}">
+        #{{ tag }} <span class="muted">({{ tag_counts[tag] }})</span>
+    </a>
+    {% endfor %}
+    {% if active_tag %}<span class="muted filter-note">Showing {{ notes|length }} note(s) tagged #{{ active_tag}}</span>{% endif %}
+</div>
+
+{% for n in notes %}
+<div class="note-card">
+    <h3><a href="{{ url_for('main.note_edit', note_id=n.id) }}">{{ n.title }}</a></h3>
+    <p class="note-meta">
+        {{ n.date }} —
+        {% for tag in n.tags %}<a class="tag" href="{{ url_for('main.notes', tag=tag) }}">#{{ tag }}</a>{% endfor %}
+        <code>{{ n.id }}</code>
+    </p>
+    <p class="note-body">{{ n.body }}</p>
+    <div class="note-actions">
+        <a class="btn btn-sm" href="{{ url_for('main.note_edit', note_id=n.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('main.note_delete', note_id=n.id) }}"
+              onsubmit="return confirm('Delete {{ n.id }} — {{ n.title }}?')">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<h3>Add note</h3>
+<form method="post" action="{{ url_for('main.note_add') }}" class="form-panel">
+    <div class="form-grid">
+        <label class="field field-wide">
+            <span>Title</span>
+            <input type="text" name="title" placeholder="Grill maintenance routine" required>
+        </label>
+        <label class="field">
+            <span>Date</span>
+            <input type="date" name="date" value="{{ today }}" required>
+        </label>
+        <label class="field">
+            <span>Tags (comma-separated)</span>
+            <input type="text" name="tags" placeholder="home, maintenance">
+        </label>
+        <label class="field field-wide">
+            <span>Body</span>
+            <textarea name="body" rows="4" placeholder="Freeform text or light markdown"></textarea>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Add note</button>
+    </div>
+</form>
+{% endblock %}

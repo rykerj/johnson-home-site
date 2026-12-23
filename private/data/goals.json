@@ -1,0 +1,13 @@
+{
+  "goals": [
+    {
+      "created": "2026-12-22",
+      "description": "Placeholder seed data committed with the repo. The Postgres data layer (P2.4) becomes the source of truth; these files bootstrap it and stay as obvious samples.",
+      "id": "goal-0001",
+      "progress": 10,
+      "status": "active",
+      "target_date": "2027-06-30",
+      "title": "Sample goal: seed data"
+    }
+  ]
+}

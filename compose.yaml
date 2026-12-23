@@ -1,0 +1,45 @@
+# Self-host infra (Fork B): Postgres sibling container + dashboard app.
+# Postgres stays on the compose network (no host port published); only the
+# app's HTTP port is exposed for tailnet/host access.
+name: johnson-sites
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: johnson-postgres
+    environment:
+      POSTGRES_USER: johnson
+      POSTGRES_DB: johnson
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - johnson-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U johnson -d johnson"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    # DB stays container-network only. Uncomment for host-local debugging:
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: private/Dockerfile
+    container_name: johnson-dashboard
+    environment:
+      DATABASE_URL: postgresql://johnson:*** POSTGRES_PASSWORD}@postgres:5432/johnson
+      AUTH_ENABLED: "true"
+      ALLOWED_CIDRS: "100.64.0.0/10"
+      AUTH_BYPASS_CIDRS: "127.0.0.0/8,::1/128"
+      PORT: "8090"
+    ports:
+      - "8090:8090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  johnson-pgdata:

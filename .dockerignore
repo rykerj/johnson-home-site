@@ -1,0 +1,7 @@
+# Build context hygiene for the app image (compose.yaml, root context)
+private/.venv/
+private/__pycache__/
+public/
+.git/
+node_modules/
+render.yaml

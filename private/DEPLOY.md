@@ -65,3 +65,42 @@ writes as scratch; edit data via the repo (or re-apply after deploy).
 Config committed (P1.5). **First deploy verification needs Ryker**: either
 his OnRender API token (CLI/API provisioning) or ~2 minutes of manual
 service creation (option B). Card stays blocked until one of those happens.
+
+> **Note (night 2026-12-23):** the deploy path pivoted to **Fork B —
+> self-hosted compose** (`compose.yaml` at the repo root: `johnson-postgres`
+> + `private` app on 8090, Tailscale-only). The Render section above
+> documents the original P1.5 path; P1.5 + P4.1 were retired in that pivot.
+> Compose is the current path — see `compose.yaml` and the Backups scripts.
+
+## Tailscale access (P4.3)
+
+The private dashboard is reached **only from the tailnet**:
+
+- **Host:** the OnRender box (or any tailnet-joined machine) running
+  `docker compose up -d` from the repo root.
+- **Ports:** `postgres:17` listens on 5432/udp (container-internal); the
+  app listens on **8090** (`ALLOWED_CIDRS=100.64.0.0/10`,
+  `AUTH_BYPASS_CIDRS=127.0.0.0/8`).
+- **From a tailnet device** (phone or desktop with Tailscale on):
+  `http://<host-tailnet-ip>:8090` — e.g. `http://100.64.x.x:8090`.
+  Phone test: open in mobile browser while on tailnet. Desktop test:
+  same URL from a tailnet-joined laptop.
+- **Auth behavior** (verified 2026-12-23, app booted with
+  `AUTH_ENABLED=true ALLOWED_CIDRS=100.64.0.0/10 AUTH_BYPASS_CIDRS=127.0.0.0/8`):
+
+  | X-Forwarded-For | Result |
+  |---|---|
+  | none (127.0.0.1) | 200 (localhost bypass) |
+  | 100.64.1.1 | 200 (tailnet) |
+  | 203.0.113.5 | 403 (public) |
+  | 100.127.255.255 | 200 (in /10) |
+  | 100.128.0.1 | 403 (just outside /10) |
+  | `not-an-ip` | 403 (invalid) |
+  | `203.0.113.5, 100.64.1.1` | 403 (first hop wins) |
+  | `100.64.1.1, 203.0.113.5` | 200 (first hop wins) |
+
+  First-hop semantics: `X-Forwarded-For` is parsed left-to-right, first
+  entry only — a proxy must append, not prepend.
+- **Device test (Ryker):** phone + desktop on tailnet hit
+  `http://<host-tailnet-ip>:8090/finances` → 200; confirm `/goals`,
+  `/notes` render with data.

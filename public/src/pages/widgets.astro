@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import GrillTimer from '../components/widgets/GrillTimer.svelte';
+import PercentCalc from '../components/widgets/PercentCalc.svelte';
+---
+
+<Base
+  title="Widgets"
+  description="Small generic browser widgets — a grill timer and a percent calculator. No accounts, no tracking, no finance data."
+  nav="widgets"
+>
+  <h1>Widgets</h1>
+  <p class="lede">
+    Small generic tools — deliberately <em>not</em> the private dashboard's
+    data: no finance leak, no accounts. Like the games, these render without
+    JavaScript and hydrate on scroll; only the ticking needs JS.
+  </p>
+
+  <section class="widget-card">
+    <h2>Grill timer</h2>
+    <p>Countdown for the baffle deep-clean. Presets or custom minutes.</p>
+    <GrillTimer client:visible />
+  </section>
+
+  <section class="widget-card">
+    <h2>Percent calculator</h2>
+    <p>Percent of, "X is what % of Y", and percent change. The three questions the grocery receipt keeps asking.</p>
+    <PercentCalc client:visible />
+  </section>
+</Base>
+
+<style>
+  .widget-card {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .widget-card h2 {
+    margin: 0 0 0.25rem;
+  }
+  .widget-card > p {
+    color: var(--ink-soft);
+    margin: 0 0 1rem;
+  }
+</style>

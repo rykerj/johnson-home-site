@@ -1,19 +1,22 @@
 ---
 import '../styles/global.css';
+import { withBase } from '../lib/links.js';
 
 interface Props {
   title: string;
   description?: string;
   /** Path of the nav section that owns this page, for aria-current highlighting. */
-  nav?: 'home' | 'blog' | 'amway';
+  nav?: 'home' | 'blog' | 'amway' | 'games' | 'widgets';
 }
 
 const { title, description, nav } = Astro.props;
 
 const navItems = [
-  { href: import.meta.env.BASE_URL, label: 'Home', key: 'home' },
-  { href: `${import.meta.env.BASE_URL}blog/`, label: 'Blog', key: 'blog' },
-  { href: `${import.meta.env.BASE_URL}amway/`, label: 'Amway', key: 'amway' },
+  { href: '/', label: 'Home', key: 'home' },
+  { href: '/blog/', label: 'Blog', key: 'blog' },
+  { href: '/games/', label: 'Games', key: 'games' },
+  { href: '/widgets/', label: 'Widgets', key: 'widgets' },
+  { href: '/amway/', label: 'Amway', key: 'amway' },
 ] as const;
 ---
 
@@ -28,11 +31,11 @@ const navItems = [
   <body>
     <header class="site-header">
       <div class="inner">
-        <a class="brand" href={import.meta.env.BASE_URL}>Johnson Sites</a>
+        <a class="brand" href={withBase('/')}>Johnson Sites</a>
         <nav class="site-nav" aria-label="Main navigation">
           {
             navItems.map((item) => (
-              <a href={item.href} aria-current={nav === item.key ? 'page' : undefined}>
+              <a href={withBase(item.href)} aria-current={nav === item.key ? 'page' : undefined}>
                 {item.label}
               </a>
             ))

@@ -4,7 +4,7 @@ Monorepo for the Johnson family web presence. Two site trees live side by side:
 
 | Tree | What it is | Stack | Deploys to |
 |------|------------|-------|------------|
-| `private/` | Home dashboard — finances, goals, notes | Flask/FastAPI (Python) | OnRender, **Tailscale-only** access |
+| `private/` | Home dashboard — finances, goals, notes | Flask (Python) | Self-hosted via docker compose (Ryker's host), Tailscale-only access |
 | `public/` | Family blog + Amway link-out + small games/widgets | Astro | GitHub Pages |
 
 ## Site trees
@@ -12,34 +12,35 @@ Monorepo for the Johnson family web presence. Two site trees live side by side:
 ### `private/` — Home Dashboard
 
 Private dashboard for the Johnson family covering three data domains: **finances**,
-**goals**, and **notes**. Planned structure (scaffolded in a later card):
+**goals**, and **notes**.
 
-- `app/` — Flask/FastAPI app skeleton (entrypoint, routes, templates)
-- `data/` — JSON/markdown data files (the data domains; these flow through git)
-- `ui/` — dashboard frontend assets
-- `deploy/` — OnRender config
+- `app/` — Flask app (factory, Tailscale auth middleware, routes, datastore helpers)
+- `data/` — JSON data files (the data domains; these flow through git) + `SCHEMA.md`
+- `scripts/check_data.py` — data-model validator (load + validate + round-trip)
+- `static/` + `templates/` — dashboard frontend
+- `Dockerfile` — app image (python:3.12-slim + gunicorn), built from `compose.yaml`
 
 Access model: Tailscale-only first (no public auth). Cloudflare Access is an opt-in
 later if phone access friction turns out to be real. See `private/README.md`.
 
 ### `public/` — Astro blog
 
-Public family blog with an Amway store link page and small games/widgets. Planned
-structure (scaffolded in a later card):
+Public family blog with an Amway store link page and small games/widgets.
 
 - `src/` — Astro source (pages, layouts, components)
 - `content/` — blog posts (markdown/mdx)
-- `public/` — static assets
+- `styles/` — global styles
 
 No auth. See `public/README.md`.
 
 ## Deploy pipeline
 
-- **private → OnRender**: OnRender auto-deploys on git push. Tailscale-only network
-  access to the service.
-- **public → GitHub Pages**: Astro static build published to GitHub Pages on push.
-- Both pipelines attach once the remote exists and the platforms are configured
-  (owner step, see below).
+- **private → self-hosted compose**: `compose.yaml` at the repo root defines the
+  postgres sibling + the dashboard app (`docker compose up -d` on Ryker's host,
+  app on `:8090`, DB container-network only). The retired Render path
+  (`render.yaml` + `private/DEPLOY.md`) stays in the tree for reference.
+- **public → GitHub Pages**: Astro static build published on push to `main`
+  (card P4.2 wires the workflow).
 
 ## Data updates flow through git
 
@@ -51,6 +52,22 @@ Data edits land as commits, not ad-hoc file copies:
 Both paths end in the same place — git is the single source of truth for the
 dashboard data files under `private/data/`.
 
+### Update workflow (conflict guard)
+
+1. `git pull` **before** editing — land the other side's latest first.
+2. Edit whole files, not hand-picked diffs. The whole file is the record.
+   Commit the canonical form (sorted keys, 2-space indent, trailing newline —
+   `app/datastore.py` `dumps_json`) so diffs stay clean.
+3. One commit per logical change, then push.
+4. If both sides edited the same domain file, git conflicts — resolve by hand
+   (the JSON is small enough to read) and re-run the validator after merging:
+   `python3 private/scripts/check_data.py`.
+5. Never renumber or reuse ids during a merge — that is how references break.
+
+Current status: the files are seed/sample fixtures that bootstrap the Postgres
+data layer (self-host infra card); real data never lands in the repo once the
+database is live. See `private/data/SCHEMA.md` for the schema + conventions.
+
 ## Branch conventions
 
 - `main` is the stable branch. Day-to-day work happens on `develop`.
@@ -60,13 +77,13 @@ dashboard data files under `private/data/`.
 - Sole exception: the **scaffold bootstrap commit** below (the initial commit that
   created this repo may land directly on `main`).
 
-## Repo status / pending owner steps
+## Repo status
 
-- This repo was scaffolded locally (git init, initial commit, `develop` cut from
-  `main`). **No GitHub remote exists yet.**
-- Pending owner step: **Ryker creates the GitHub repo** (or provides a PAT), then:
-  `git remote add origin <repo-url>`, push `main` + `develop`, and connect the
-  OnRender (private) and GitHub Pages (public) deploy pipelines.
+- Remote: `github.com/rykerj/johnson-home-site` (Ryker created it). PR #1 merged
+  `develop` → `main` (scaffold + P1.x work).
+- Owner steps still pending: GitHub Pages workflow for `public/` (P4.2), and the
+  host-side `docker compose up -d` first-deploy verification for `private/`
+  (self-host infra card).
 
 ## History note
 

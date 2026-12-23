@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/links.js';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -38,7 +39,7 @@ const recent = posts.slice(0, 3);
                 day: 'numeric',
               })}
             </span>
-            <a class="post-title" href={`${import.meta.env.BASE_URL}blog/${post.id}/`}>
+            <a class="post-title" href={withBase(`/blog/${post.id}/`)}>
               {post.data.title}
             </a>
             {post.data.description && (
@@ -49,18 +50,26 @@ const recent = posts.slice(0, 3);
       }
     </ul>
     <p class="meta">
-      <a href={`${import.meta.env.BASE_URL}blog/`}>All posts →</a>
+      <a href={withBase('/blog/')}>All posts →</a>
     </p>
   </section>
 
   <section aria-label="Explore">
     <h2>Explore</h2>
     <div class="card-grid">
-      <a class="card" href={`${import.meta.env.BASE_URL}blog/`}>
+      <a class="card" href={withBase('/blog/')}>
         <h3>Blog</h3>
         <p>Posts from the family blog, rendered from markdown.</p>
       </a>
-      <a class="card" href={`${import.meta.env.BASE_URL}amway/`}>
+      <a class="card" href={withBase('/games/')}>
+        <h3>Games</h3>
+        <p>Small browser games — the clicker and a short story. No accounts.</p>
+      </a>
+      <a class="card" href={withBase('/widgets/')}>
+        <h3>Widgets</h3>
+        <p>Grill timer and percent calculator. Generic, no finance data.</p>
+      </a>
+      <a class="card" href={withBase('/amway/')}>
         <h3>Amway store</h3>
         <p>Link-out page for the family Amway store and categories.</p>
       </a>

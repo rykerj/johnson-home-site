@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Clicker from '../components/games/Clicker.svelte';
+import Adventure from '../components/games/Adventure.svelte';
+---
+
+<Base
+  title="Games"
+  description="Small browser games — the porch light clicker and a short garage story. No tracking, no accounts."
+  nav="games"
+>
+  <h1>Games</h1>
+  <p class="lede">
+    Small browser games, no tracking and no accounts. They degrade without
+    JavaScript: the text and buttons still render — only the clicking needs
+    JS. Built as Astro islands (Svelte), hydrated on scroll.
+  </p>
+
+  <section class="game-card">
+    <h2>Porch light clicker</h2>
+    <p>Click the porch light. That's the whole game. Milestones included.</p>
+    <Clicker client:visible />
+  </section>
+
+  <section class="game-card">
+    <h2>The garage</h2>
+    <p>
+      A short text adventure with three endings, written for the Saturday the
+      door stuck. Pick a path; the story follows.
+    </p>
+    <Adventure client:visible />
+  </section>
+</Base>
+
+<style>
+  .game-card {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .game-card h2 {
+    margin: 0 0 0.25rem;
+  }
+  .game-card > p {
+    color: var(--ink-soft);
+    margin: 0 0 1rem;
+  }
+</style>

@@ -10,7 +10,11 @@ import svelte from '@astrojs/svelte';
  * subpath (e.g. /johnson-sites/).
  */
 export default defineConfig({
-  site: 'https://johnson-sites.local', // placeholder until P4.2 finalizes Pages URL
+  site: 'https://rykerj.github.io',
+  // Subpath base for the GitHub Pages project site; the deploy
+  // workflow sets PUBLIC_BASE=/johnson-home-site/ on the build step.
+  // Unset locally so `astro dev` serves from / (no prefix friction).
+  base: process.env.PUBLIC_BASE || undefined,
   integrations: [mdx(), svelte()],
   markdown: {
     shikiConfig: {

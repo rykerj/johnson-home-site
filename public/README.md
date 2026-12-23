@@ -80,9 +80,26 @@ supply). Set `FAMILY_STORE_URL` near the top of `src/pages/amway.astro` to the
 store URL — the featured card flips from the "link coming soon" placeholder to
 a live link automatically. Until then, every other link on the page is real.
 
+## Posting workflow (P3.1)
+
+Publishing a post is a git commit — there is no CMS:
+
+1. Create `src/content/blog/<slug>.md` (or `.mdx`) with the frontmatter above.
+   No page file needed; `[slug].astro` generates `/blog/<slug>/` at build.
+2. Draft or publish: `draft: true` keeps it out of `/blog/` and the homepage
+   list but still renders at its own URL with a `draft` badge (preview before
+   publishing). Flip to `draft: false` (or drop the flag) to publish.
+3. Commit the post + `git push`. Push to `main` triggers the GitHub Pages
+   rebuild (P4.2); locally, `npm run build` in `public/` produces `dist/`.
+4. Verify the build: `npm run build` exits 0 and `/blog/` lists the post.
+
+Sample posts are committed (`welcome-to-the-family-blog.md`,
+`december-project-roundup.md`, and `holiday-garden-plans.mdx` as the draft
+example). RSS feed is optional and not wired yet — an `@astrojs/rss` endpoint
+is a future nicety, not a requirement.
+
 ## Conventions for later cards
 
-- **P3.1 posting workflow** — posts live in this repo; publish = commit + push.
 - **P3.2 games / P3.3 widgets / P3.4 animations** — new pages under `src/pages/`
   (games as islands: `client:*` directives inside `.astro` files).
 - **P4.2 deploy** — set the real `site` URL in `astro.config.mjs` (and `base`
@@ -92,4 +109,7 @@ a live link automatically. Until then, every other link on the page is real.
 
 Scaffolded and verified (P1.6): `npm run build` exits 0, dev server renders
 `/`, `/blog/<post>/`, and `/amway/`. Amway link page finalized (P1.7): styled
-link-out with the family store slot pending the owner's store URL.
+link-out with the family store slot pending the owner's store URL. Posting
+workflow finalized (P3.1): draft/publish flow verified in the build output
+(listing excludes drafts, draft page renders with badge) — 6 pages built,
+exit 0.

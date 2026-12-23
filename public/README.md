@@ -27,12 +27,16 @@ public/
 │   ├── content.config.ts   # blog collection: glob loader + zod schema
 │   ├── styles/global.css   # the whole theme (warm paper + terracotta)
 │   ├── layouts/Base.astro  # html shell: header nav, footer, meta
-│   ├── pages/
-│   │   ├── index.astro         # homepage: hero, recent posts, explore cards
-│   │   ├── amway.astro         # Amway link page (family store slot + brand/category links)
-│   │   └── blog/
-│   │       ├── index.astro     # blog index (published posts, newest first)
-│   │       └── [slug].astro    # individual post pages (dynamic route)
+│   └── pages/
+│       ├── index.astro         # homepage: hero, recent posts, explore cards
+│       ├── games.astro         # games page: clicker + text-adventure islands
+│       ├── amway.astro         # Amway link page (family store slot + brand/category links)
+│       └── blog/
+│           ├── index.astro     # blog index (published posts, newest first)
+│           └── [slug].astro    # individual post pages (dynamic route)
+│   ├── components/games/       # Svelte islands (clicker, adventure)
+│   │   ├── Clicker.svelte
+│   │   └── Adventure.svelte
 │   └── content/blog/       # posts (markdown + MDX)
 │       ├── welcome-to-the-family-blog.md
 │       ├── december-project-roundup.md

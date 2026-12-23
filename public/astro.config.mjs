@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import svelte from '@astrojs/svelte';
 
 /**
  * Public family blog. Static output, deployed to GitHub Pages (P4.2).
@@ -10,7 +11,7 @@ import mdx from '@astrojs/mdx';
  */
 export default defineConfig({
   site: 'https://johnson-sites.local', // placeholder until P4.2 finalizes Pages URL
-  integrations: [mdx()],
+  integrations: [mdx(), svelte()],
   markdown: {
     shikiConfig: {
       theme: 'github-dark',

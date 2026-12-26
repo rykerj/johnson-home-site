@@ -37,7 +37,7 @@ No auth. See `public/README.md`.
 
 - **private → self-hosted compose**: `compose.yaml` at the repo root defines the
   postgres sibling + the dashboard app (`docker compose up -d` on Ryker's host,
-  app on `:8090`, DB container-network only). The retired Render path
+  app on `:8091`, DB container-network only). The retired Render path
   (`render.yaml` + `private/DEPLOY.md`) stays in the tree for reference.
 - **public → GitHub Pages**: Astro static build published on push to `main`
   (card P4.2 wires the workflow).

@@ -39,7 +39,8 @@ exercised, not assumed. Re-run order: boot app → pages → CRUD → auth → p
 ## Auth / stop-path
 
 - [x] **Auth matrix** (app booted `AUTH_ENABLED=true
-  ALLOWED_CIDRS=100.64.0.0/10 AUTH_BYPASS_CIDRS=127.0.0.0/8`):
+  ALLOWED_CIDRS=100.64.0.0/10 AUTH_BYPASS_CIDRS=127.0.0.0/8`; port
+  8091 after the 8090→8091 move, re-verified live 2026-12-26):
   - no XFF (127.0.0.1) → 200 (localhost bypass)
   - XFF 100.64.1.1 → 200 (tailnet)
   - XFF 203.0.113.5 → 403 (public)

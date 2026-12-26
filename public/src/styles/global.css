@@ -371,13 +371,42 @@ h3 {
   vertical-align: middle;
 }
 
-/* Hero */
+/* Hero — presence within the warm-editorial direction: bigger clamp,
+   more vertical rhythm, a soft accent glow behind the heading (CSS only,
+   no image assets), and a small terracotta ornament rule. Static; no
+   motion, so reduced-motion gating is trivially satisfied. */
 .hero {
-  padding: 1.5rem 0 0.5rem;
+  position: relative;
+  padding: 3rem 0 2.25rem;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1rem 0;
+  background: radial-gradient(
+    55% 65% at 28% 42%,
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+}
+
+.hero-mark {
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 999px;
+  margin-bottom: 1.4rem;
 }
 
 .hero h1 {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-size: clamp(2rem, 5vw, 3rem);
 }
 
 /* Responsive tweaks */

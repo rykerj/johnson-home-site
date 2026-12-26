@@ -8,6 +8,10 @@
   --ink-soft: #6b6258;
   --line: #e4ddd2;
   --accent: #b4552d;
+  --accent-blog: var(--accent);
+  --accent-games: #4f7a3d;
+  --accent-widgets: #3d6b9e;
+  --accent-amway: #a87420;
   --accent-soft: #f1e3da;
   --radius: 10px;
   --measure: 68ch;
@@ -28,6 +32,9 @@
   --ink-soft: #b9ad9e;
   --line: #3a342c;
   --accent: #cd7450;
+  --accent-games: #96b96f;
+  --accent-widgets: #8cb0d8;
+  --accent-amway: #d9a755;
   --accent-soft: #2d2118;
 }
 
@@ -40,6 +47,9 @@
     --ink-soft: #b9ad9e;
     --line: #3a342c;
     --accent: #cd7450;
+    --accent-games: #96b96f;
+    --accent-widgets: #8cb0d8;
+    --accent-amway: #d9a755;
     --accent-soft: #2d2118;
   }
 }
@@ -253,7 +263,45 @@ h3 {
 
 .card:hover {
   text-decoration: none;
-  border-color: var(--accent);
+  border-color: color-mix(
+    in srgb,
+    var(--card-accent, var(--accent)) 55%,
+    var(--line)
+  );
+}
+
+/* Per-card accent: Blog = terracotta, Games = green, Widgets = blue,
+   Amway = amber. --accent-blog rides --accent so it tracks the scheme. */
+.card[data-accent='blog'] {
+  --card-accent: var(--accent-blog);
+}
+
+.card[data-accent='games'] {
+  --card-accent: var(--accent-games);
+}
+
+.card[data-accent='widgets'] {
+  --card-accent: var(--accent-widgets);
+}
+
+.card[data-accent='amway'] {
+  --card-accent: var(--accent-amway);
+}
+
+.card-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--card-accent, var(--accent)) 11%,
+    var(--surface)
+  );
+  color: var(--card-accent, var(--accent));
+  margin-bottom: 0.7rem;
 }
 
 .card h2,

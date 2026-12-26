@@ -68,7 +68,7 @@ service creation (option B). Card stays blocked until one of those happens.
 
 > **Note (night 2026-12-23):** the deploy path pivoted to **Fork B —
 > self-hosted compose** (`compose.yaml` at the repo root: `johnson-postgres`
-> + `private` app on 8090, Tailscale-only). The Render section above
+> + `private` app on 8091, Tailscale-only). The Render section above
 > documents the original P1.5 path; P1.5 + P4.1 were retired in that pivot.
 > Compose is the current path — see `compose.yaml` and the Backups scripts.
 
@@ -79,10 +79,10 @@ The private dashboard is reached **only from the tailnet**:
 - **Host:** the OnRender box (or any tailnet-joined machine) running
   `docker compose up -d` from the repo root.
 - **Ports:** `postgres:17` listens on 5432/udp (container-internal); the
-  app listens on **8090** (`ALLOWED_CIDRS=100.64.0.0/10`,
+  app listens on **8091** (`ALLOWED_CIDRS=100.64.0.0/10`,
   `AUTH_BYPASS_CIDRS=127.0.0.0/8`).
 - **From a tailnet device** (phone or desktop with Tailscale on):
-  `http://<host-tailnet-ip>:8090` — e.g. `http://100.64.x.x:8090`.
+  `http://<host-tailnet-ip>:8091` — e.g. `http://100.64.x.x:8091`.
   Phone test: open in mobile browser while on tailnet. Desktop test:
   same URL from a tailnet-joined laptop.
 - **Auth behavior** (verified 2026-12-23, app booted with
@@ -102,5 +102,5 @@ The private dashboard is reached **only from the tailnet**:
   First-hop semantics: `X-Forwarded-For` is parsed left-to-right, first
   entry only — a proxy must append, not prepend.
 - **Device test (Ryker):** phone + desktop on tailnet hit
-  `http://<host-tailnet-ip>:8090/finances` → 200; confirm `/goals`,
+  `http://<host-tailnet-ip>:8091/finances` → 200; confirm `/goals`,
   `/notes` render with data.

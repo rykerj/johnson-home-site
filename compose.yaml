@@ -33,9 +33,8 @@ services:
       AUTH_ENABLED: "true"
       ALLOWED_CIDRS: "100.64.0.0/10"
       AUTH_BYPASS_CIDRS: "127.0.0.0/8,::1/128"
-      PORT: "8090"
     ports:
-      - "8090:8090"
+      - "8091:8091"
     depends_on:
       postgres:
         condition: service_healthy

@@ -30,7 +30,7 @@ services:
     container_name: johnson-dashboard
     environment:
       DATABASE_URL: postgresql://johnson:*** POSTGRES_PASSWORD}@postgres:5432/johnson
-      AUTH_ENABLED: "true"
+      AUTH_ENABLED: "false"
       ALLOWED_CIDRS: "100.64.0.0/10"
       AUTH_BYPASS_CIDRS: "127.0.0.0/8,::1/128"
     ports:

@@ -22,7 +22,7 @@ services:
       - key: SECRET_KEY
         generateValue: true # Render generates a random value at deploy
       - key: AUTH_ENABLED
-        value: "true" # Tailscale-only auth (P4.3); set "false" to bypass
+        value: "false" # Tailscale-only auth (P4.3); set "false" to bypass
       - key: ALLOWED_CIDRS
         value: 100.64.0.0/10 # Tailscale CGNAT range
       - key: AUTH_BYPASS_CIDRS

@@ -13,6 +13,37 @@
   --measure: 68ch;
 }
 
+/* ─── Dark mode ──────────────────────────────────────────────
+   Warm dark: same stone/terracotta family as the paper palette.
+   Auto = prefers-color-scheme when nothing is pinned; manual =
+   data-theme on <html> (set by ThemeToggle + the bootstrap script
+   in Base.astro, persisted in localStorage). Two blocks below so
+   the pinned and auto palettes stay identical. */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1c1917;
+  --surface: #26221f;
+  --ink: #f3ede3;
+  --ink-soft: #b9ad9e;
+  --line: #3a342c;
+  --accent: #cd7450;
+  --accent-soft: #2d2118;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #1c1917;
+    --surface: #26221f;
+    --ink: #f3ede3;
+    --ink-soft: #b9ad9e;
+    --line: #3a342c;
+    --accent: #cd7450;
+    --accent-soft: #2d2118;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -89,6 +120,32 @@ a:hover {
 .site-nav a[aria-current='page'] {
   color: var(--accent);
   border-bottom-color: var(--accent);
+}
+
+/* Theme toggle (Svelte island, rendered into .header-tools) */
+.header-tools {
+  margin-left: auto;
+  align-self: center;
+  display: flex;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 /* Layout */

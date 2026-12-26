@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { withBase } from '../lib/links.js';
+import ThemeToggle from '../components/ThemeToggle.svelte';
 
 interface Props {
   title: string;
@@ -24,6 +25,42 @@ const navItems = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" id="theme-color" content="#faf7f2" />
+    <script is:inline>
+      /* Theme bootstrap: apply the saved (manual) theme before first paint,
+         and sync theme-color with the effective scheme. No data-theme
+         attribute = auto, i.e. prefers-color-scheme via CSS. */
+      (function () {
+        try {
+          var saved = localStorage.getItem('johnson-theme');
+          var pinned = saved === 'light' || saved === 'dark';
+          var theme = pinned
+            ? saved
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          if (pinned) {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+          var meta = document.getElementById('theme-color');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#1c1917' : '#faf7f2');
+          }
+          /* Keep theme-color honest when the OS scheme flips mid-session
+             (auto mode only; a pinned theme is owned by the toggle). */
+          var mq = window.matchMedia('(prefers-color-scheme: dark)');
+          mq.addEventListener('change', function () {
+            if (document.documentElement.hasAttribute('data-theme')) return;
+            var m = document.getElementById('theme-color');
+            if (m) {
+              m.setAttribute('content', mq.matches ? '#1c1917' : '#faf7f2');
+            }
+          });
+        } catch (e) {
+          /* storage unavailable — auto mode wins */
+        }
+      })();
+    </script>
     <title>{title} | Johnson Sites</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>" />
@@ -41,6 +78,9 @@ const navItems = [
             ))
           }
         </nav>
+        <div class="header-tools">
+          <ThemeToggle client:visible />
+        </div>
       </div>
     </header>
     <main class="site-main">

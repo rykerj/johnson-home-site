@@ -245,6 +245,43 @@ h3 {
   color: var(--ink-soft);
 }
 
+/* Blog list — year grouping headers, reading time, tag chips. Polish on
+   the existing post-list rhythm, not a redesign. */
+.group-year {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin: 2.2rem 0 0.6rem;
+}
+
+.post-year .post-list {
+  margin-top: 0;
+}
+
+.post-read {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  margin-left: 0.6rem;
+  white-space: nowrap;
+}
+
+.post-tags {
+  margin-left: 0.6rem;
+}
+
+.post-tags .tag {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-left: 0.35rem;
+}
+
 /* Cards (home page grid) */
 .card-grid {
   display: grid;

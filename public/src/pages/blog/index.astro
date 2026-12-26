@@ -2,10 +2,19 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { withBase } from '../../lib/links.js';
+import { readMinutes } from '../../lib/posts.js';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+
+/* Group by publish year, newest first. */
+const years = new Map();
+for (const post of posts) {
+  const year = post.data.date.getFullYear();
+  if (!years.has(year)) years.set(year, []);
+  years.get(year).push(post);
+}
 ---
 
 <Base
@@ -29,25 +38,38 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     )
   }
 
-  <ul class="post-list">
-    {
-      posts.map((post) => (
-        <li>
-          <span class="post-date">
-            {post.data.date.toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </span>
-          <a class="post-title" href={withBase(`/blog/${post.id}/`)}>
-            {post.data.title}
-          </a>
-          {post.data.description && (
-            <span class="post-desc">— {post.data.description}</span>
-          )}
-        </li>
-      ))
-    }
-  </ul>
+  {[...years.entries()].map(([year, items]) => (
+    <section class="post-year">
+      <h2 class="group-year">{year}</h2>
+      <ul class="post-list">
+        {
+          items.map((post) => (
+            <li>
+              <span class="post-date">
+                {post.data.date.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </span>
+              <a class="post-title" href={withBase(`/blog/${post.id}/`)}>
+                {post.data.title}
+              </a>
+              {post.data.description && (
+                <span class="post-desc">— {post.data.description}</span>
+              )}
+              <span class="post-read">{readMinutes(post.body)} min read</span>
+              {post.data.tags.length > 0 && (
+                <span class="post-tags">
+                  {post.data.tags.map((tag) => (
+                    <span class="tag">#{tag}</span>
+                  ))}
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  ))}
 </Base>

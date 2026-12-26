@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { withBase } from '../lib/links.js';
+import { readMinutes } from '../lib/posts.js';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -45,6 +46,14 @@ const recent = posts.slice(0, 3);
             </a>
             {post.data.description && (
               <span class="post-desc">— {post.data.description}</span>
+            )}
+            <span class="post-read">{readMinutes(post.body)} min read</span>
+            {post.data.tags.length > 0 && (
+              <span class="post-tags">
+                {post.data.tags.map((tag) => (
+                  <span class="tag">#{tag}</span>
+                ))}
+              </span>
             )}
           </li>
         ))

@@ -2,6 +2,7 @@
 title: December project roundup
 date: 2026-12-14
 description: The porch light, the garden beds, and the blog itself all moved forward this month.
+tags: [projects, site]
 ---
 
 Mid-December status report. Nothing dramatic shipped, but three things moved.

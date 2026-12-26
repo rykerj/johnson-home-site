@@ -12,6 +12,10 @@ interface Props {
 
 const { title, description, nav } = Astro.props;
 
+/* Absolute og:image URL — social scrapers need a full URL, not a prefix
+   relative path. Astro.site comes from astro.config (site: origin). */
+const ogImage = new URL(withBase('/og-image.png'), Astro.site).href;
+
 const navItems = [
   { href: '/', label: 'Home', key: 'home' },
   { href: '/blog/', label: 'Blog', key: 'blog' },
@@ -69,7 +73,14 @@ const navItems = [
     </script>
     <title>{title} | Johnson Sites</title>
     {description && <meta name="description" content={description} />}
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <meta property="og:site_name" content="Johnson Sites" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} | Johnson Sites`} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <header class="site-header">

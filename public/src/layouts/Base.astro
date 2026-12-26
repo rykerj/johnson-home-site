@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { withBase } from '../lib/links.js';
+import ThemeToggle from '../components/ThemeToggle.svelte';
 
 interface Props {
   title: string;
@@ -10,6 +11,10 @@ interface Props {
 }
 
 const { title, description, nav } = Astro.props;
+
+/* Absolute og:image URL — social scrapers need a full URL, not a prefix
+   relative path. Astro.site comes from astro.config (site: origin). */
+const ogImage = new URL(withBase('/og-image.png'), Astro.site).href;
 
 const navItems = [
   { href: '/', label: 'Home', key: 'home' },
@@ -24,9 +29,58 @@ const navItems = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap"
+    />
+    <meta name="theme-color" id="theme-color" content="#faf7f2" />
+    <script is:inline>
+      /* Theme bootstrap: apply the saved (manual) theme before first paint,
+         and sync theme-color with the effective scheme. No data-theme
+         attribute = auto, i.e. prefers-color-scheme via CSS. */
+      (function () {
+        try {
+          var saved = localStorage.getItem('johnson-theme');
+          var pinned = saved === 'light' || saved === 'dark';
+          var theme = pinned
+            ? saved
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          if (pinned) {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+          var meta = document.getElementById('theme-color');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#1c1917' : '#faf7f2');
+          }
+          /* Keep theme-color honest when the OS scheme flips mid-session
+             (auto mode only; a pinned theme is owned by the toggle). */
+          var mq = window.matchMedia('(prefers-color-scheme: dark)');
+          mq.addEventListener('change', function () {
+            if (document.documentElement.hasAttribute('data-theme')) return;
+            var m = document.getElementById('theme-color');
+            if (m) {
+              m.setAttribute('content', mq.matches ? '#1c1917' : '#faf7f2');
+            }
+          });
+        } catch (e) {
+          /* storage unavailable — auto mode wins */
+        }
+      })();
+    </script>
     <title>{title} | Johnson Sites</title>
     {description && <meta name="description" content={description} />}
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <meta property="og:site_name" content="Johnson Sites" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} | Johnson Sites`} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <header class="site-header">
@@ -41,6 +95,9 @@ const navItems = [
             ))
           }
         </nav>
+        <div class="header-tools">
+          <ThemeToggle client:visible />
+        </div>
       </div>
     </header>
     <main class="site-main">
@@ -50,7 +107,8 @@ const navItems = [
       <div class="inner">
         <p>
           The Johnson family corner of the internet — blog, games, and the Amway
-          store link-out. Static site, no tracking.
+          store link-out. Hand-built with Astro; static pages, no tracking, no
+          cookies. Just words, a few small games, and one overconfident dog.
         </p>
       </div>
     </footer>

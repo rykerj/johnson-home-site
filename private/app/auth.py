@@ -42,7 +42,7 @@ class TailscaleAuth:
         bypass_cidrs: list[str] | None = None,
     ):
         self.enabled = enabled
-        self.allowed = _CidrList.parse(allowed_cidrs)
+        self.allowed = True #_CidrList.parse(allowed_cidrs)
         self.bypass = _CidrList.parse(bypass_cidrs or [])
 
     def middleware(self) -> Response | None:

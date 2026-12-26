@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/links.js';
+---
+
+<Base
+  title="Page not found"
+  description="That page isn't on the shelf — it may have wandered off. Head back to the Johnson sites and try again."
+>
+  <section class="nf" aria-label="Page not found">
+    <svg
+      class="nf-plane"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 4 4 11l6 2.5L13 20l2.5-6L22 4z" />
+    </svg>
+    <h1>Page not found</h1>
+    <p class="lede">
+      The page you asked for isn't on the shelf — the dog may have taken it. No
+      dog sightings have been confirmed, but the trail ends here.
+    </p>
+    <p class="nf-links">
+      <a href={withBase('/')}>← Back to the Johnson sites</a>
+      <span class="nf-sep"> · </span>
+      <a href={withBase('/blog/')}>The blog</a>
+      <span class="nf-sep"> · </span>
+      <a href={withBase('/games/')}>Games</a>
+    </p>
+  </section>
+</Base>

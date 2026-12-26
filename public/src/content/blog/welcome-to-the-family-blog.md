@@ -2,6 +2,7 @@
 title: Welcome to the family blog
 date: 2026-12-21
 description: Why this corner of the internet exists, and what's coming next.
+tags: [welcome]
 ---
 
 The house has a lot of noise in it — a TV that's always on, a porch light that

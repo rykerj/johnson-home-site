@@ -8,6 +8,7 @@ import { glob } from 'astro/loaders';
  *   date    (required) publish date, YYYY-MM-DD
  *   draft   (optional, default false) true = excluded from /blog listing
  *   description (optional) used for cards/meta description
+ *   tags    (optional, default []) topic chips shown on the blog index
  */
 const blog = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
@@ -16,6 +17,7 @@ const blog = defineCollection({
     date: z.coerce.date(),
     draft: z.boolean().default(false),
     description: z.string().optional(),
+    tags: z.array(z.string()).default([]),
   }),
 });
 

@@ -8,9 +8,50 @@
   --ink-soft: #6b6258;
   --line: #e4ddd2;
   --accent: #b4552d;
+  --accent-blog: var(--accent);
+  --accent-games: #4f7a3d;
+  --accent-widgets: #3d6b9e;
+  --accent-amway: #a87420;
   --accent-soft: #f1e3da;
   --radius: 10px;
   --measure: 68ch;
+}
+
+/* ─── Dark mode ──────────────────────────────────────────────
+   Warm dark: same stone/terracotta family as the paper palette.
+   Auto = prefers-color-scheme when nothing is pinned; manual =
+   data-theme on <html> (set by ThemeToggle + the bootstrap script
+   in Base.astro, persisted in localStorage). Two blocks below so
+   the pinned and auto palettes stay identical. */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1c1917;
+  --surface: #26221f;
+  --ink: #f3ede3;
+  --ink-soft: #b9ad9e;
+  --line: #3a342c;
+  --accent: #cd7450;
+  --accent-games: #96b96f;
+  --accent-widgets: #8cb0d8;
+  --accent-amway: #d9a755;
+  --accent-soft: #2d2118;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #1c1917;
+    --surface: #26221f;
+    --ink: #f3ede3;
+    --ink-soft: #b9ad9e;
+    --line: #3a342c;
+    --accent: #cd7450;
+    --accent-games: #96b96f;
+    --accent-widgets: #8cb0d8;
+    --accent-amway: #d9a755;
+    --accent-soft: #2d2118;
+  }
 }
 
 * {
@@ -23,8 +64,8 @@ html {
 
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 17px;
   line-height: 1.65;
   color: var(--ink);
@@ -57,10 +98,11 @@ a:hover {
 }
 
 .brand {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
   font-weight: 700;
   font-size: 1.15rem;
   color: var(--ink);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
 .brand:hover {
@@ -91,6 +133,32 @@ a:hover {
   border-bottom-color: var(--accent);
 }
 
+/* Theme toggle (Svelte island, rendered into .header-tools) */
+.header-tools {
+  margin-left: auto;
+  align-self: center;
+  display: flex;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 /* Layout */
 .site-main {
   max-width: 960px;
@@ -116,25 +184,33 @@ a:hover {
   font-size: 0.9rem;
 }
 
-/* Typography */
+/* Typography — Fraunces (serif display) for headings, Inter for body.
+   Loaded via Google Fonts in Base.astro; Georgia/serif fallbacks keep
+   the page readable offline. Measure and palette stay put — type is the
+   change. */
 h1,
 h2,
 h3 {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
   line-height: 1.25;
   margin: 0 0 0.5rem;
 }
 
 h1 {
   font-size: 1.9rem;
+  letter-spacing: -0.02em;
 }
 
 h2 {
   font-size: 1.35rem;
+  letter-spacing: -0.015em;
   margin-top: 2rem;
 }
 
 h3 {
   font-size: 1.1rem;
+  letter-spacing: -0.01em;
 }
 
 .lede {
@@ -169,6 +245,43 @@ h3 {
   color: var(--ink-soft);
 }
 
+/* Blog list — year grouping headers, reading time, tag chips. Polish on
+   the existing post-list rhythm, not a redesign. */
+.group-year {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin: 2.2rem 0 0.6rem;
+}
+
+.post-year .post-list {
+  margin-top: 0;
+}
+
+.post-read {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  margin-left: 0.6rem;
+  white-space: nowrap;
+}
+
+.post-tags {
+  margin-left: 0.6rem;
+}
+
+.post-tags .tag {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-left: 0.35rem;
+}
+
 /* Cards (home page grid) */
 .card-grid {
   display: grid;
@@ -187,7 +300,45 @@ h3 {
 
 .card:hover {
   text-decoration: none;
-  border-color: var(--accent);
+  border-color: color-mix(
+    in srgb,
+    var(--card-accent, var(--accent)) 55%,
+    var(--line)
+  );
+}
+
+/* Per-card accent: Blog = terracotta, Games = green, Widgets = blue,
+   Amway = amber. --accent-blog rides --accent so it tracks the scheme. */
+.card[data-accent='blog'] {
+  --card-accent: var(--accent-blog);
+}
+
+.card[data-accent='games'] {
+  --card-accent: var(--accent-games);
+}
+
+.card[data-accent='widgets'] {
+  --card-accent: var(--accent-widgets);
+}
+
+.card[data-accent='amway'] {
+  --card-accent: var(--accent-amway);
+}
+
+.card-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--card-accent, var(--accent)) 11%,
+    var(--surface)
+  );
+  color: var(--card-accent, var(--accent));
+  margin-bottom: 0.7rem;
 }
 
 .card h2,
@@ -257,13 +408,69 @@ h3 {
   vertical-align: middle;
 }
 
-/* Hero */
+/* 404 — small dedicated block, same register as the hero (ornament-sized
+   plane mark, lede, link row). No new CSS system. */
+.nf {
+  padding: 3rem 0;
+  max-width: 62ch;
+}
+
+.nf-plane {
+  display: block;
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+  margin-bottom: 1.1rem;
+}
+
+.nf h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+}
+
+.nf-links {
+  margin-top: 1.5rem;
+}
+
+.nf-sep {
+  color: var(--ink-soft);
+}
+
+/* Hero — presence within the warm-editorial direction: bigger clamp,
+   more vertical rhythm, a soft accent glow behind the heading (CSS only,
+   no image assets), and a small terracotta ornament rule. Static; no
+   motion, so reduced-motion gating is trivially satisfied. */
 .hero {
-  padding: 1.5rem 0 0.5rem;
+  position: relative;
+  padding: 3rem 0 2.25rem;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1rem 0;
+  background: radial-gradient(
+    55% 65% at 28% 42%,
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+}
+
+.hero-mark {
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 999px;
+  margin-bottom: 1.4rem;
 }
 
 .hero h1 {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-size: clamp(2rem, 5vw, 3rem);
 }
 
 /* Responsive tweaks */

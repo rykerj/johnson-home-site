@@ -158,6 +158,22 @@ def finances_month_summary(finances: dict, month: str | None = None) -> dict:
     }
 
 
+def period_actuals(transactions: list[dict], period: dict) -> dict[str, float]:
+    """Positive-amount transactions per targeted category inside the period
+    window. Shared by budget_period_status (index card) and the /finances
+    budget view — one formula, no duplicated math."""
+    rows: dict[str, float] = {}
+    for txn in transactions:
+        cid = txn["category_id"]
+        if (
+            cid in period["targets"]
+            and txn["amount"] > 0
+            and period["start"] <= txn["date"] <= period["end"]
+        ):
+            rows[cid] = rows.get(cid, 0.0) + txn["amount"]
+    return rows
+
+
 def budget_period_status(finances: dict) -> dict | None:
     """The budget period covering today, with target vs actual spend."""
     today = _today()
@@ -165,13 +181,7 @@ def budget_period_status(finances: dict) -> dict | None:
     for period in finances["budget_periods"]:
         if period["start"] <= today <= period["end"]:
             target = sum(period["targets"].values())
-            actual = sum(
-                t["amount"]
-                for t in transactions
-                if t["amount"] > 0
-                and period["start"] <= t["date"] <= period["end"]
-                and t["category_id"] in period["targets"]
-            )
+            actual = sum(period_actuals(transactions, period).values())
             return {
                 "period": period,
                 "target": target,
@@ -195,6 +205,7 @@ def goals_summary(goals: list[dict]) -> dict:
             {
                 "id": g["id"],
                 "title": g["title"],
+                "status": g["status"],
                 "progress": g["progress"],
                 "target_date": g["target_date"],
                 "days": days,
@@ -296,21 +307,15 @@ def finances():
     today = _today()
     budget_view = []
     for period in sorted(data["budget_periods"], key=lambda p: p["start"]):
+        actuals = period_actuals(transactions, period)
         rows = []
         for cid, target in sorted(period["targets"].items()):
-            actual = sum(
-                txn["amount"]
-                for txn in transactions
-                if txn["category_id"] == cid
-                and period["start"] <= txn["date"] <= period["end"]
-                and txn["amount"] > 0
-            )
             rows.append(
                 {
                     "category": category_map.get(cid, cid),
                     "target": target,
-                    "actual": actual,
-                    "remaining": target - actual,
+                    "actual": actuals.get(cid, 0.0),
+                    "remaining": target - actuals.get(cid, 0.0),
                 }
             )
         budget_view.append(

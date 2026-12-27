@@ -98,10 +98,11 @@
             {% for g in goals.rows %}
             <li class="{% if g.overdue %}dash-overdue{% endif %}">
                 <span class="dash-list-title">{{ g.title }}</span>
+                <span class="status-badge status-{{ g.status }}">{{ g.status }}</span>
                 <div class="progress-track dash-mini">
                     <div class="progress-fill" style="width: {{ g.progress }}%"></div>
                 </div>
-                <span class="muted">{{ g.progress }}%</span>
+                <span class="muted">{{ g.days }}d · {{ g.progress }}%</span>
             </li>
             {% endfor %}
         </ul>

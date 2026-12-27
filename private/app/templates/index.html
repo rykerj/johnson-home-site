@@ -2,23 +2,118 @@
 
 {% block content %}
 <h2>Home Dashboard</h2>
-<p>Private home dashboard for the Johnson family. Three data domains: <strong>finances</strong>, <strong>goals</strong>, and <strong>notes</strong>.</p>
+<p>The high-level picture — drill into any card for the full page.</p>
 
-<div class="cards">
-    <div class="card">
-        <h3>💰 Finances</h3>
-        <p>{{ counts.transactions }} transactions tracked across {{ counts.goals + counts.notes }} other records.</p>
-        <a href="{{ url_for('main.finances') }}" class="btn">Open Finances</a>
-    </div>
-    <div class="card">
-        <h3>🎯 Goals</h3>
-        <p>{{ counts.goals }} goals with progress and target dates.</p>
-        <a href="{{ url_for('main.goals') }}" class="btn">Open Goals</a>
-    </div>
-    <div class="card">
-        <h3>📝 Notes</h3>
-        <p>{{ counts.notes }} tagged notes in the archive.</p>
-        <a href="{{ url_for('main.notes') }}" class="btn">Open Notes</a>
-    </div>
+<div class="dash-grid">
+    <a class="dash-card" href="{{ url_for('main.finances') }}">
+        <div class="dash-head">
+            <h3>💰 Finances</h3>
+            <span class="muted">{{ month_label }}</span>
+        </div>
+        {% if fin.count %}
+        <div class="dash-figures">
+            <div>
+                <span class="summary-label">Spent</span>
+                <div class="summary-value">{{ fin.spend|money }}</div>
+            </div>
+            <div>
+                <span class="summary-label">Income</span>
+                <div class="summary-value">{{ fin.income|money }}</div>
+            </div>
+            <div>
+                <span class="summary-label">Net</span>
+                <div class="summary-value">{{ fin.net|money }}</div>
+            </div>
+        </div>
+        {% if period %}
+        <p class="dash-period">
+            Budget period: {{ period.target|money }} target —
+            {{ period.actual|money }} spent
+            {% if period.remaining >= 0 %}
+            (<span class="dash-under">{{ period.remaining|money }} left</span>)
+            {% else %}
+            (<span class="dash-over">{{ -period.remaining|money }} over</span>)
+            {% endif %}
+        </p>
+        {% endif %}
+        {% if fin.top_categories %}
+        <ul class="dash-list">
+            {% for c in fin.top_categories %}
+            <li><span>{{ c.name }}</span><span>{{ c.amount|money }}</span></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% else %}
+        <p class="muted">No transactions in {{ month_label }} yet.</p>
+        {% endif %}
+        <span class="dash-go">Open Finances →</span>
+    </a>
+
+    <a class="dash-card" href="{{ url_for('main.todos') }}">
+        <div class="dash-head">
+            <h3>✅ Next up</h3>
+            <span class="muted">{{ open_count }} open</span>
+        </div>
+        {% if todos %}
+        {% set top = todos[0] %}
+        <div class="dash-todo-top">
+            <strong>{{ top.title }}</strong>
+            <span class="prio-badge prio-{{ top.priority }}">{{ top.priority }}</span>
+            {% if top.due_date %}
+            <span class="muted">due {{ top.due_date }}</span>
+            {% endif %}
+        </div>
+        {% if top.notes %}
+        <p class="muted">{{ top.notes }}</p>
+        {% endif %}
+        {% if todos|length > 1 %}
+        <ul class="dash-list">
+            {% for t in todos[1:] %}
+            <li>
+                <span>{{ t.title }}</span>
+                <span class="prio-badge prio-{{ t.priority }}">{{ t.priority }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% else %}
+        <p class="muted">Nothing on deck — add a todo.</p>
+        {% endif %}
+        <span class="dash-go">Open Todos →</span>
+    </a>
+
+    <a class="dash-card" href="{{ url_for('main.goals') }}">
+        <div class="dash-head">
+            <h3>🎯 Goals</h3>
+            <span class="muted">{{ goals.active_count }} active of {{ goals.total }} — {{ goals.counts_label }}</span>
+        </div>
+        {% if goals.next_due %}
+        <p class="dash-next{% if goals.next_due.overdue %} dash-overdue{% endif %}">
+            Next: <strong>{{ goals.next_due.title }}</strong> —
+            {{ goals.next_due.days }} days ({{ goals.next_due.target_date }})
+        </p>
+        {% endif %}
+        {% if goals.rows %}
+        <ul class="dash-list">
+            {% for g in goals.rows %}
+            <li class="{% if g.overdue %}dash-overdue{% endif %}">
+                <span class="dash-list-title">{{ g.title }}</span>
+                <div class="progress-track dash-mini">
+                    <div class="progress-fill" style="width: {{ g.progress }}%"></div>
+                </div>
+                <span class="muted">{{ g.progress }}%</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No active goals.</p>
+        {% endif %}
+        <span class="dash-go">Open Goals →</span>
+    </a>
 </div>
+
+<p class="dash-notes">
+    📝 <a href="{{ url_for('main.notes') }}">{{ note_count }} note{{ 's' if note_count != 1 else '' }} on record</a>
+    {% if latest_note %} — latest: {{ latest_note.title }} ({{ latest_note.date }}){% endif %}
+</p>
 {% endblock %}

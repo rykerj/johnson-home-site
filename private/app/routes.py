@@ -2,7 +2,7 @@
 Blueprint with the dashboard pages and CRUD routes (P1.4).
 
 GET pages:
-- ``/``            home dashboard (record counts)
+- ``/``            home dashboard (summary cards: finances, next up, goals)
 - ``/finances``    transactions table, category totals, budget periods vs
                    actuals, add-transaction form
 - ``/goals``       goal list + per-goal progress/status update, add-goal form
@@ -121,6 +121,114 @@ def _flash_all(messages: list[str], category: str = "error") -> None:
         flash(message, category)
 
 
+_PRIORITY_RANK = {"high": 0, "normal": 1, "low": 2}
+
+
+def finances_month_summary(finances: dict, month: str | None = None) -> dict:
+    """Month-scoped (YYYY-MM) spend/income + top spending categories.
+
+    Schema convention: positive amount = expense, negative = income.
+    Shared aggregation for the home summary card and the finances page.
+    """
+    transactions = finances["transactions"]
+    scoped = (
+        transactions
+        if month is None
+        else [t for t in transactions if t["date"][:7] == month]
+    )
+    spend = sum(t["amount"] for t in scoped if t["amount"] >= 0)
+    income = sum(-t["amount"] for t in scoped if t["amount"] < 0)
+    cat_spend: dict[str, float] = {}
+    for t in scoped:
+        if t["amount"] >= 0:
+            cid = t["category_id"]
+            cat_spend[cid] = cat_spend.get(cid, 0.0) + t["amount"]
+    category_map = {c["id"]: c["name"] for c in finances["categories"]}
+    top = sorted(cat_spend.items(), key=lambda kv: kv[1], reverse=True)[:3]
+    top_categories = [
+        {"id": cid, "name": category_map.get(cid, cid), "amount": amt}
+        for cid, amt in top
+    ]
+    return {
+        "spend": spend,
+        "income": income,
+        "net": income - spend,
+        "top_categories": top_categories,
+        "count": len(scoped),
+    }
+
+
+def budget_period_status(finances: dict) -> dict | None:
+    """The budget period covering today, with target vs actual spend."""
+    today = _today()
+    transactions = finances["transactions"]
+    for period in finances["budget_periods"]:
+        if period["start"] <= today <= period["end"]:
+            target = sum(period["targets"].values())
+            actual = sum(
+                t["amount"]
+                for t in transactions
+                if t["amount"] > 0
+                and period["start"] <= t["date"] <= period["end"]
+                and t["category_id"] in period["targets"]
+            )
+            return {
+                "period": period,
+                "target": target,
+                "actual": actual,
+                "remaining": target - actual,
+            }
+    return None
+
+
+def goals_summary(goals: list[dict]) -> dict:
+    """High-level goal status for the home summary card."""
+    today = date.today()
+    active = [g for g in goals if g["status"] == "active"]
+    counts: dict[str, int] = {}
+    for g in goals:
+        counts[g["status"]] = counts.get(g["status"], 0) + 1
+    rows = []
+    for g in sorted(active, key=lambda g: g["target_date"]):
+        days = (date.fromisoformat(g["target_date"]) - today).days
+        rows.append(
+            {
+                "id": g["id"],
+                "title": g["title"],
+                "progress": g["progress"],
+                "target_date": g["target_date"],
+                "days": days,
+                "overdue": days < 0,
+            }
+        )
+    counts_label = " · ".join(
+        f"{counts[s]} {s}" for s in ("active", "paused", "done") if counts.get(s)
+    )
+    return {
+        "active_count": len(active),
+        "total": len(goals),
+        "counts_label": counts_label,
+        "rows": rows[:3],
+        "next_due": rows[0] if rows else None,
+    }
+
+
+def _todo_sort_key(todo: dict) -> tuple:
+    due = todo.get("due_date") or "9999-12-31"
+    return (
+        1 if todo.get("done") else 0,
+        _PRIORITY_RANK.get(todo.get("priority") or "", 1),
+        due,
+        todo.get("id", ""),
+    )
+
+
+def top_todos(todos: list[dict], limit: int = 3) -> list[dict]:
+    """Open todos first: priority rank, then due date (nulls last), then id."""
+    open_todos = [t for t in todos if not t.get("done")]
+    return sorted(open_todos, key=_todo_sort_key)[:limit]
+
+
 # ---------------------------------------------------------------------------
 # GET pages
 # ---------------------------------------------------------------------------
@@ -133,14 +241,22 @@ def health():
 @main.route("/")
 def index():
     data = datastore.load_all()
+    this_month = date.today().strftime("%Y-%m")
+    month_label = date.today().strftime("%B %Y")
+    open_todos = [t for t in data["todos"]["todos"] if not t.get("done")]
+    notes = data["notes"]["notes"]
+    latest_note = max(notes, key=lambda n: n["date"]) if notes else None
     return render_template(
         "index.html",
         title="Home Dashboard",
-        counts={
-            "transactions": len(data["finances"]["transactions"]),
-            "goals": len(data["goals"]["goals"]),
-            "notes": len(data["notes"]["notes"]),
-        },
+        month_label=month_label,
+        fin=finances_month_summary(data["finances"], this_month),
+        period=budget_period_status(data["finances"]),
+        goals=goals_summary(data["goals"]["goals"]),
+        todos=top_todos(data["todos"]["todos"]),
+        open_count=len(open_todos),
+        note_count=len(notes),
+        latest_note=latest_note,
     )
 
 
@@ -230,6 +346,16 @@ def goals():
     )
 
 
+@main.route("/todos")
+def todos():
+    data = datastore.load_todos()
+    return render_template(
+        "todos.html",
+        title="Todos",
+        todos=sorted(data["todos"], key=_todo_sort_key),
+    )
+
+
 @main.route("/notes")
 def notes():
     data = datastore.load_notes()
@@ -289,6 +415,71 @@ def note_edit(note_id: str):
     datastore.save_notes(data)
     flash(f"Saved {note_id}", "success")
     return redirect(url_for("main.notes"))
+
+
+# ---------------------------------------------------------------------------
+# Todos CRUD
+# ---------------------------------------------------------------------------
+
+@main.route("/todos/todo/add", methods=["POST"])
+def todo_add():
+    title = _form("title")
+    notes = _form("notes")
+    due = _form("due_date")
+    priority = _form("priority", "normal")
+
+    errors: list[str] = []
+    if not title:
+        errors.append("Title is required.")
+    if due and not _is_iso_date(due):
+        errors.append("Due date must be an ISO date (YYYY-MM-DD).")
+    if priority not in ("high", "normal", "low"):
+        errors.append("Priority must be high, normal, or low.")
+    if errors:
+        _flash_all(errors)
+        return redirect(url_for("main.todos"))
+
+    data = datastore.load_todos()
+    data["todos"].append(
+        {
+            "id": _next_id(data["todos"], "todo-"),
+            "title": title,
+            "notes": notes,
+            "done": False,
+            "due_date": due or None,
+            "priority": priority,
+            "created": _today(),
+        }
+    )
+    datastore.save_todos(data)
+    flash(f"Added {title}", "success")
+    return redirect(url_for("main.todos"))
+
+
+@main.route("/todos/todo/<todo_id>/toggle", methods=["POST"])
+def todo_toggle(todo_id: str):
+    data = datastore.load_todos()
+    todo = next((t for t in data["todos"] if t["id"] == todo_id), None)
+    if todo is None:
+        flash(f"{todo_id}: no such todo", "error")
+        return redirect(url_for("main.todos"))
+    todo["done"] = not todo.get("done", False)
+    datastore.save_todos(data)
+    flash("Marked done" if todo["done"] else "Reopened", "success")
+    return redirect(url_for("main.todos"))
+
+
+@main.route("/todos/todo/<todo_id>/delete", methods=["POST"])
+def todo_delete(todo_id: str):
+    data = datastore.load_todos()
+    todo = next((t for t in data["todos"] if t["id"] == todo_id), None)
+    if todo is None:
+        flash(f"{todo_id}: no such todo", "error")
+        return redirect(url_for("main.todos"))
+    data["todos"].remove(todo)
+    datastore.save_todos(data)
+    flash(f"Deleted {todo_id}", "success")
+    return redirect(url_for("main.todos"))
 
 
 # ---------------------------------------------------------------------------

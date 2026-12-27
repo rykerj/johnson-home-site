@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>✅ Todos</h2>
+<p>Task tracker — priority, due dates, and done state. Open items sort first.</p>
+
+{% for t in todos %}
+<div class="todo-card{% if t.done %} todo-done{% endif %}">
+    <h3>
+        <span class="todo-title">{% if t.done %}<s>{{ t.title }}</s>{% else %}{{ t.title }}{% endif %}</span>
+        <span class="prio-badge prio-{{ t.priority }}">{{ t.priority }}</span>
+        {% if t.done %}
+        <span class="status-badge status-done">done</span>
+        {% endif %}
+    </h3>
+    {% if t.notes %}
+    <p>{{ t.notes }}</p>
+    {% endif %}
+    <p class="goal-meta">
+        {% if t.due_date %}due {{ t.due_date }}{% else %}no due date{% endif %}
+        — created {{ t.created }} — <code>{{ t.id }}</code>
+    </p>
+    <div class="inline-actions">
+        <form method="post" action="{{ url_for('main.todo_toggle', todo_id=t.id) }}" class="inline-form">
+            <button type="submit" class="btn btn-sm">{% if t.done %}↺ Reopen{% else %}✓ Done{% endif %}</button>
+        </form>
+        <form method="post" action="{{ url_for('main.todo_delete', todo_id=t.id) }}" class="inline-form" onsubmit="return confirm('Delete this todo?');">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<h3>Add todo</h3>
+<form method="post" action="{{ url_for('main.todo_add') }}" class="form-panel">
+    <div class="form-grid">
+        <label class="field field-wide">
+            <span>Title</span>
+            <input type="text" name="title" placeholder="Fix the squeaky door" required>
+        </label>
+        <label class="field field-wide">
+            <span>Notes</span>
+            <textarea name="notes" rows="2" placeholder="Freeform detail (optional)"></textarea>
+        </label>
+        <label class="field">
+            <span>Due date</span>
+            <input type="date" name="due_date">
+        </label>
+        <label class="field">
+            <span>Priority</span>
+            <select name="priority">
+                {% for p in ("high", "normal", "low") %}
+                <option value="{{ p }}" {% if p == "normal" %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Add todo</button>
+        <span class="hint">New todos start open.</span>
+    </div>
+</form>
+{% endblock %}

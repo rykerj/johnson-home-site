@@ -154,7 +154,7 @@ Set `AUTH_ENABLED=true` and `ALLOWED_CIDRS` to match your tailnet.
 
 ## Planned structure (P1.4+)
 
-- `data/` — JSON files for finances, goals, notes (edited locally and in-container; changes reach prod via git push) — **shipped in P1.3**
+- `data/` — JSON files for finances, goals, notes, todos (edited locally and in-container; changes reach prod via git push) — **shipped in P1.3**
 - `app/routes.py` — module logic loads JSON from `data/` via `app.datastore`, renders templates — **wired in P1.3 (light)**
 - `app/templates/` — dashboard UI (sidebar nav, tables, forms) — P1.4
 - `deploy/` or `render.yaml` — OnRender config — P1.5

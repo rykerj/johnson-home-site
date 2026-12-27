@@ -1,5 +1,5 @@
 """
-Load/save helpers for the three JSON data domains (finances, goals, notes).
+Load/save helpers for the four JSON data domains (finances, goals, notes, todos).
 
 Data layout (P1.3): one pretty-printed JSON document per domain in
 private/data/ — finances.json, goals.json, notes.json. Schema is documented
@@ -29,13 +29,14 @@ from typing import Any
 #: which directory the process is launched from.
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-DOMAINS = ("finances", "goals", "notes")
+DOMAINS = ("finances", "goals", "notes", "todos")
 
 #: Top-level record key per domain (finances holds three collections).
 _RECORD_KEYS = {
     "finances": ("categories", "transactions", "budget_periods"),
     "goals": ("goals",),
     "notes": ("notes",),
+    "todos": ("todos",),
 }
 
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -43,6 +44,7 @@ _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 GOAL_STATUSES = ("active", "paused", "done")
 CATEGORY_KINDS = ("income", "expense")
+TODO_PRIORITIES = ("high", "normal", "low")
 
 
 class DataError(ValueError):
@@ -110,8 +112,12 @@ def load_notes(*, validate: bool = True) -> dict:
     return load("notes", validate=validate)
 
 
+def load_todos(*, validate: bool = True) -> dict:
+    return load("todos", validate=validate)
+
+
 def load_all(*, validate: bool = True) -> dict:
-    """Load all three domains: {'finances': ..., 'goals': ..., 'notes': ...}."""
+    """Load every domain: {'finances': ..., 'goals': ..., 'notes': ..., 'todos': ...}."""
     return {domain: load(domain, validate=validate) for domain in DOMAINS}
 
 
@@ -140,6 +146,10 @@ def save_notes(data: dict, *, validate: bool = True) -> Path:
     return save("notes", data, validate=validate)
 
 
+def save_todos(data: dict, *, validate: bool = True) -> Path:
+    return save("todos", data, validate=validate)
+
+
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
@@ -160,6 +170,8 @@ def _errors(data: dict, domain: str) -> list[str]:
         errs += _validate_goals(data)
     elif domain == "notes":
         errs += _validate_notes(data)
+    elif domain == "todos":
+        errs += _validate_todos(data)
     return errs
 
 
@@ -346,4 +358,34 @@ def _validate_notes(data: dict) -> list[str]:
             if nid in seen_ids:
                 errs.append(f"{where}.id: duplicate note id {nid!r}")
             seen_ids.add(nid)
+    return errs
+
+
+def _validate_todos(data: dict) -> list[str]:
+    errs: list[str] = []
+    todos, terrs = _check_records(data, "todos")
+    errs += terrs
+    seen_ids: set[str] = set()
+    for i, todo in enumerate(todos):
+        where = f"todos[{i}] (id={todo.get('id', '?')!r})"
+        _check_id(todo, errs, where)
+        _check_str(todo, errs, where, "title")
+        done = todo.get("done")
+        if not isinstance(done, bool):
+            errs.append(f"{where}.done: {done!r} is not a bool")
+        due = todo.get("due_date")
+        if due is not None and not (isinstance(due, str) and _DATE_RE.match(due)):
+            errs.append(f"{where}.due_date: {due!r} is not an ISO date or null")
+        priority = todo.get("priority")
+        if priority not in TODO_PRIORITIES:
+            errs.append(f"{where}.priority: {priority!r} not in {TODO_PRIORITIES}")
+        notes = todo.get("notes")
+        if notes is not None and not isinstance(notes, str):
+            errs.append(f"{where}.notes: {type(notes).__name__} is not a string")
+        _check_date(todo, errs, where, "created")
+        tid = todo.get("id")
+        if isinstance(tid, str):
+            if tid in seen_ids:
+                errs.append(f"{where}.id: duplicate todo id {tid!r}")
+            seen_ids.add(tid)
     return errs

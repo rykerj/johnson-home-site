@@ -100,6 +100,7 @@ def main() -> int:
         "goals": {"goals": [{"id": "goal-x", "title": "t", "progress": 150}]},
         "notes": {"notes": [{"id": "note-x", "title": "t", "body": "b", "tags": "oops"}]},
         "finances": {"categories": [], "transactions": [{"id": "txn-x", "category_id": "nope"}]},
+        "todos": {"todos": [{"id": "todo-x", "title": "t", "notes": "", "done": False, "due_date": "tomorrow", "priority": "urgent", "created": "2026-01-01"}]},
     }
     for domain, doc in broken_docs.items():
         try:

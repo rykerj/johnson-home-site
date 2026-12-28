@@ -1,6 +1,6 @@
 # private/ — Home Dashboard
 
-Private Flask dashboard for the Johnson family. Three data domains: **finances**, **goals**, and **notes**.
+Private Flask dashboard for the Johnson family. Four data domains: **finances**, **goals**, **notes**, and **todos**.
 
 ## Framework choice
 
@@ -29,6 +29,7 @@ private/
 │   ├── finances.json
 │   ├── goals.json
 │   ├── notes.json
+│   ├── todos.json
 │   └── SCHEMA.md
 ├── scripts/          # check_data.py — validate data + round-trip save
 ├── requirements.txt  # dependencies
@@ -53,6 +54,7 @@ push). Full field docs live in `data/SCHEMA.md`:
 - `data/goals.json` — `goals` (id/title/description/status/progress/
   target_date/created)
 - `data/notes.json` — `notes` (id/title/body/tags/date)
+- `data/todos.json` — `todos` (id/title/notes/done/due_date/priority/created)
 
 Conventions: prefixed lowercase-slug ids (`txn-0001`, `goal-0003`, `note-0002`,
 plain slugs for categories), append-only ids, ISO 8601 dates, amounts in
@@ -60,7 +62,7 @@ dollars (positive = expense, negative = income), enum fields (`kind`,
 `status`). Files are pretty-printed with sorted keys and a trailing newline.
 
 **Load/save:** `app/datastore.py` (pure stdlib) — `load_all()`,
-`load_finances()/load_goals()/load_notes()`, matching `save_*`, explicit
+`load_finances()/load_goals()/load_notes()/load_todos()`, matching `save_*`, explicit
 `DataError` messages, lenient-but-explicit shape validation.
 
 **Workflow caveat:** last-write-wins **per file** at the git level — two
@@ -152,7 +154,7 @@ Set `AUTH_ENABLED=true` and `ALLOWED_CIDRS` to match your tailnet.
 
 ## Planned structure (P1.4+)
 
-- `data/` — JSON files for finances, goals, notes (edited locally and in-container; changes reach prod via git push) — **shipped in P1.3**
+- `data/` — JSON files for finances, goals, notes, todos (edited locally and in-container; changes reach prod via git push) — **shipped in P1.3**
 - `app/routes.py` — module logic loads JSON from `data/` via `app.datastore`, renders templates — **wired in P1.3 (light)**
 - `app/templates/` — dashboard UI (sidebar nav, tables, forms) — P1.4
 - `deploy/` or `render.yaml` — OnRender config — P1.5

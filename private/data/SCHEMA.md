@@ -1,7 +1,7 @@
 # private/data/ — Schema
 
 One JSON document per data domain. Files are committed to the repo and flow
-through git — there is no database. Three domains:
+through git — there is no database. Four domains:
 
 > **Seed-fixture status (Dec 2026):** these files are seed/sample fixtures,
 > not the runtime source of truth. The data layer moves to a self-hosted
@@ -14,6 +14,7 @@ through git — there is no database. Three domains:
 | Finances  | `finances.json`  | categories, transactions, budget_periods       |
 | Goals     | `goals.json`     | goals (items with progress + target dates)      |
 | Notes     | `notes.json`     | notes (freeform, tags, date)                    |
+| Todos     | `todos.json`     | todos (open/done items with priority + due)     |
 
 ## Conventions (apply to all domains)
 
@@ -168,6 +169,38 @@ Run the check script (load + validate + round-trip save):
 ```bash
 private/.venv/bin/python private/scripts/check_data.py
 ```
+
+## todos.json
+
+### Document shape
+
+```json
+{
+  "schema_version": 1,
+  "todos": [ ... ]
+}
+```
+
+### Fields per record
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `id` | string | yes | `todo-NNNN` (zero-padded 4-digit), unique |
+| `title` | string | yes | non-empty after strip |
+| `notes` | string | no | free text; `""` when empty |
+| `done` | bool | yes | open/closed flag |
+| `due_date` | string \| null | yes | ISO date `YYYY-MM-DD`, or `null` for no due date |
+| `priority` | string | yes | `high` / `normal` / `low` |
+| `created` | string | yes | ISO date `YYYY-MM-DD` |
+
+### Notes
+
+- Top-todo sort (dashboard summary card): open todos first, then priority rank
+  (high > normal > low), then due date ascending (`null` last), then id.
+- `due_date` is nullable — validation accepts `null` (no due date) but rejects
+  any other non-string value.
+- Seed fixture convention as above: ids follow the same append-only `NNNN`
+  sequence; keep them as obvious samples.
 
 ## Git-based update workflow (caveat)
 

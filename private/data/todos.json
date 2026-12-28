@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "todos": [
+    {
+      "created": "2026-12-27",
+      "done": false,
+      "due_date": "2027-01-15",
+      "id": "todo-0001",
+      "notes": "Seed data — replace with a real to-do.",
+      "priority": "high",
+      "title": "Sample: file the tax documents"
+    },
+    {
+      "created": "2026-12-27",
+      "done": false,
+      "due_date": "2027-01-03",
+      "id": "todo-0002",
+      "notes": "",
+      "priority": "normal",
+      "title": "Sample: grocery run to WinCo"
+    },
+    {
+      "created": "2026-12-27",
+      "done": false,
+      "due_date": null,
+      "id": "todo-0003",
+      "notes": "",
+      "priority": "low",
+      "title": "Sample: oil change for the family van"
+    },
+    {
+      "created": "2026-12-26",
+      "done": true,
+      "due_date": null,
+      "id": "todo-0004",
+      "notes": "Done items sort below open ones.",
+      "priority": "normal",
+      "title": "Sample: completed example"
+    }
+  ]
+}

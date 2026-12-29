@@ -57,6 +57,27 @@ exercised, not assumed. Re-run order: boot app → pages → CRUD → auth → p
 - [x] Deploy workflow (`deploy-public.yml`) committed; Pages flip is
   Ryker's (P4.2 blocked on it)
 
+## Data layer — Postgres (card t_879cd68c)
+
+Verified locally against a pip-installed PostgreSQL (`pgserver`, Python 3.11
+venv; harness: scratch/test_dbstore.py):
+
+- [x] **Seed import** — empty DB → DDL + fixture import (4 categories, 4
+  transactions, 1 budget period; goals/notes/todos seeded)
+- [x] **Shape parity** — DB load == JSON fixtures (dates/amounts/targets/tags
+  round-trip; DB returns ORDER BY id, fixtures keep file order — content
+  parity, order-insensitive)
+- [x] **Add/delete** — transaction added via the store API survives reload;
+  delete restores the fixture set
+- [x] **Persistence across rebuild** — a fresh process reading the same
+  DATABASE_URL sees the added transaction (container-rebuild simulation)
+- [x] **Re-seed guard** — deleted fixture row stays deleted (seed is
+  first-boot-only)
+- [x] **JSON fallback** — DATABASE_URL unset → app.datastore path unchanged
+- [ ] **Live-DB check** (Ryker's host): `scripts/check_db.py` green against
+  the compose Postgres; add a transaction via the UI → `docker compose up -d
+  --build` → it survives the rebuild
+
 ## Result
 
 **E2E checklist green.** Project board: all cards done/blocked-on-Ryker

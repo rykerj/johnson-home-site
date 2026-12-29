@@ -22,8 +22,9 @@ so a refresh never double-posts):
 
 Generated ids follow the append-only convention (``txn-NNNN`` etc.): the
 number is max(existing) + 1, zero-padded to 4 digits. Saves go through
-``app.datastore`` so the JSON files stay canonical (sorted keys, 2-space
-indent, trailing newline) and re-validated on write.
+``app.store`` — Postgres when ``DATABASE_URL`` is set (compose), JSON files
+otherwise (canonical form: sorted keys, 2-space indent, trailing newline) —
+and are re-validated on write.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ from datetime import date, datetime
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from app import datastore
+from app import store
 
 main = Blueprint("main", __name__)
 
@@ -251,7 +252,7 @@ def health():
 
 @main.route("/")
 def index():
-    data = datastore.load_all()
+    data = store.load_all()
     this_month = date.today().strftime("%Y-%m")
     month_label = date.today().strftime("%B %Y")
     open_todos = [t for t in data["todos"]["todos"] if not t.get("done")]
@@ -273,7 +274,7 @@ def index():
 
 @main.route("/finances")
 def finances():
-    data = datastore.load_finances()
+    data = store.load_finances()
     categories = data["categories"]
     transactions = data["transactions"]
     category_map = {c["id"]: c["name"] for c in categories}
@@ -345,7 +346,7 @@ def finances():
 
 @main.route("/goals")
 def goals():
-    data = datastore.load_goals()
+    data = store.load_goals()
     return render_template(
         "goals.html", title="Goals", goals=data["goals"], today=_today()
     )
@@ -353,7 +354,7 @@ def goals():
 
 @main.route("/todos")
 def todos():
-    data = datastore.load_todos()
+    data = store.load_todos()
     return render_template(
         "todos.html",
         title="Todos",
@@ -363,7 +364,7 @@ def todos():
 
 @main.route("/notes")
 def notes():
-    data = datastore.load_notes()
+    data = store.load_notes()
     all_notes = sorted(data["notes"], key=lambda n: (n["date"], n["id"]), reverse=True)
 
     tag_counts: dict[str, int] = {}
@@ -390,7 +391,7 @@ def notes():
 @main.route("/notes/<note_id>/edit", methods=["GET", "POST"])
 def note_edit(note_id: str):
     """GET renders the editor; POST saves it (PRG redirect back to /notes)."""
-    data = datastore.load_notes()
+    data = store.load_notes()
     note = next((n for n in data["notes"] if n["id"] == note_id), None)
     if note is None:
         flash(f"{note_id}: no such note", "error")
@@ -417,7 +418,7 @@ def note_edit(note_id: str):
     note["body"] = body
     note["tags"] = tags
     note["date"] = note_date
-    datastore.save_notes(data)
+    store.save_notes(data)
     flash(f"Saved {note_id}", "success")
     return redirect(url_for("main.notes"))
 
@@ -444,7 +445,7 @@ def todo_add():
         _flash_all(errors)
         return redirect(url_for("main.todos"))
 
-    data = datastore.load_todos()
+    data = store.load_todos()
     data["todos"].append(
         {
             "id": _next_id(data["todos"], "todo-"),
@@ -456,33 +457,33 @@ def todo_add():
             "created": _today(),
         }
     )
-    datastore.save_todos(data)
+    store.save_todos(data)
     flash(f"Added {title}", "success")
     return redirect(url_for("main.todos"))
 
 
 @main.route("/todos/todo/<todo_id>/toggle", methods=["POST"])
 def todo_toggle(todo_id: str):
-    data = datastore.load_todos()
+    data = store.load_todos()
     todo = next((t for t in data["todos"] if t["id"] == todo_id), None)
     if todo is None:
         flash(f"{todo_id}: no such todo", "error")
         return redirect(url_for("main.todos"))
     todo["done"] = not todo.get("done", False)
-    datastore.save_todos(data)
+    store.save_todos(data)
     flash("Marked done" if todo["done"] else "Reopened", "success")
     return redirect(url_for("main.todos"))
 
 
 @main.route("/todos/todo/<todo_id>/delete", methods=["POST"])
 def todo_delete(todo_id: str):
-    data = datastore.load_todos()
+    data = store.load_todos()
     todo = next((t for t in data["todos"] if t["id"] == todo_id), None)
     if todo is None:
         flash(f"{todo_id}: no such todo", "error")
         return redirect(url_for("main.todos"))
     data["todos"].remove(todo)
-    datastore.save_todos(data)
+    store.save_todos(data)
     flash(f"Deleted {todo_id}", "success")
     return redirect(url_for("main.todos"))
 
@@ -493,7 +494,7 @@ def todo_delete(todo_id: str):
 
 @main.route("/finances/transaction/add", methods=["POST"])
 def transaction_add():
-    data = datastore.load_finances()
+    data = store.load_finances()
     kind_map = {c["id"]: c["kind"] for c in data["categories"]}
 
     txn_date = _form("date")
@@ -528,7 +529,7 @@ def transaction_add():
         "description": description,
     }
     data["transactions"].append(txn)
-    datastore.save_finances(data)
+    store.save_finances(data)
     flash(f"Added {txn['id']} — {description}", "success")
     return redirect(url_for("main.finances"))
 
@@ -536,7 +537,7 @@ def transaction_add():
 @main.route("/finances/transaction/<txn_id>/edit", methods=["GET", "POST"])
 def txn_edit(txn_id: str):
     """GET renders the editor; POST saves it (PRG redirect back to /finances)."""
-    data = datastore.load_finances()
+    data = store.load_finances()
     kind_map = {c["id"]: c["kind"] for c in data["categories"]}
     txn = next((t for t in data["transactions"] if t["id"] == txn_id), None)
     if txn is None:
@@ -586,14 +587,14 @@ def txn_edit(txn_id: str):
     txn["amount"] = round(amount, 2)
     txn["category_id"] = category_id
     txn["description"] = description
-    datastore.save_finances(data)
+    store.save_finances(data)
     flash(f"Saved {txn_id} — {description}", "success")
     return redirect(url_for("main.finances"))
 
 
 @main.route("/finances/transaction/<txn_id>/delete", methods=["POST"])
 def transaction_delete(txn_id: str):
-    data = datastore.load_finances()
+    data = store.load_finances()
     before = len(data["transactions"])
     data["transactions"] = [
         t for t in data["transactions"] if t["id"] != txn_id
@@ -601,7 +602,7 @@ def transaction_delete(txn_id: str):
     if len(data["transactions"]) == before:
         flash(f"{txn_id}: no such transaction", "error")
         return redirect(url_for("main.finances"))
-    datastore.save_finances(data)
+    store.save_finances(data)
     flash(f"Deleted {txn_id}", "success")
     return redirect(url_for("main.finances"))
 
@@ -612,7 +613,7 @@ def transaction_delete(txn_id: str):
 
 @main.route("/goals/goal/add", methods=["POST"])
 def goal_add():
-    data = datastore.load_goals()
+    data = store.load_goals()
 
     title = _form("title")
     description = _form("description")
@@ -624,8 +625,8 @@ def goal_add():
         errors.append("Title is required.")
     if not _is_iso_date(target_date):
         errors.append("Target date must be an ISO date (YYYY-MM-DD).")
-    if status not in datastore.GOAL_STATUSES:
-        errors.append(f"Status must be one of {datastore.GOAL_STATUSES}.")
+    if status not in store.GOAL_STATUSES:
+        errors.append(f"Status must be one of {store.GOAL_STATUSES}.")
     if errors:
         _flash_all(errors)
         return redirect(url_for("main.goals"))
@@ -640,14 +641,14 @@ def goal_add():
         "created": _today(),
     }
     data["goals"].append(goal)
-    datastore.save_goals(data)
+    store.save_goals(data)
     flash(f"Added {goal['id']} — {title}", "success")
     return redirect(url_for("main.goals"))
 
 
 @main.route("/goals/goal/<goal_id>/update", methods=["POST"])
 def goal_update(goal_id: str):
-    data = datastore.load_goals()
+    data = store.load_goals()
     goal = next((g for g in data["goals"] if g["id"] == goal_id), None)
     if goal is None:
         flash(f"{goal_id}: no such goal", "error")
@@ -659,15 +660,15 @@ def goal_update(goal_id: str):
     errors: list[str] = []
     if progress is None:
         errors.append("Progress must be an integer 0-100.")
-    if status not in datastore.GOAL_STATUSES:
-        errors.append(f"Status must be one of {datastore.GOAL_STATUSES}.")
+    if status not in store.GOAL_STATUSES:
+        errors.append(f"Status must be one of {store.GOAL_STATUSES}.")
     if errors:
         _flash_all(errors)
         return redirect(url_for("main.goals"))
 
     goal["progress"] = progress
     goal["status"] = status
-    datastore.save_goals(data)
+    store.save_goals(data)
     flash(f"Updated {goal_id} — {progress}% ({status})", "success")
     return redirect(url_for("main.goals"))
 
@@ -678,7 +679,7 @@ def goal_update(goal_id: str):
 
 @main.route("/notes/note/add", methods=["POST"])
 def note_add():
-    data = datastore.load_notes()
+    data = store.load_notes()
 
     title = _form("title")
     body = _form("body")
@@ -702,19 +703,19 @@ def note_add():
         "date": note_date,
     }
     data["notes"].append(note)
-    datastore.save_notes(data)
+    store.save_notes(data)
     flash(f"Added {note['id']} — {title}", "success")
     return redirect(url_for("main.notes"))
 
 
 @main.route("/notes/note/<note_id>/delete", methods=["POST"])
 def note_delete(note_id: str):
-    data = datastore.load_notes()
+    data = store.load_notes()
     before = len(data["notes"])
     data["notes"] = [n for n in data["notes"] if n["id"] != note_id]
     if len(data["notes"]) == before:
         flash(f"{note_id}: no such note", "error")
         return redirect(url_for("main.notes"))
-    datastore.save_notes(data)
+    store.save_notes(data)
     flash(f"Deleted {note_id}", "success")
     return redirect(url_for("main.notes"))

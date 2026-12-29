@@ -21,6 +21,8 @@ private/
 │   ├── __init__.py   # app factory
 │   ├── auth.py       # Tailscale auth middleware
 │   ├── datastore.py  # load/save + validation for the JSON data domains
+│   ├── store.py      # backend selection: Postgres (DATABASE_URL) or JSON
+│   ├── dbstore.py    # Postgres-backed store (schema DDL + load/save/seed)
 │   ├── main.py       # dev entrypoint
 │   ├── routes.py     # blueprint with routes
 │   ├── templates/    # Jinja2 templates (base + pages)
@@ -44,9 +46,12 @@ Future cards will add:
 
 ## Data model (P1.3)
 
-Three domains stored as **JSON files in the repo** — no database; changes flow
-through git (Ryker edits locally, Clizby edits in-container; deploy follows
-push). Full field docs live in `data/SCHEMA.md`:
+Four domains — **finances**, **goals**, **notes**, **todos** — live in
+**Postgres** (Fork B data decision): `app/store.py` selects the backend from
+`DATABASE_URL` (compose sets it → `app/dbstore.py`; unset → the JSON files
+via `app/datastore.py`). The JSON files are seed fixtures (first-boot
+bootstrap) + the local-dev fallback. Full field docs live in
+`data/SCHEMA.md`:
 
 - `data/finances.json` — `categories` (id/name/kind), `transactions`
   (id/date/amount/category_id/description), `budget_periods` (id/label/

@@ -42,31 +42,36 @@ No auth. See `public/README.md`.
 - **public → GitHub Pages**: Astro static build published on push to `main`
   (card P4.2 wires the workflow).
 
-## Data updates flow through git
+## Data storage (Postgres) + git fixtures
 
-Data edits land as commits, not ad-hoc file copies:
+The live store is the self-hosted `johnson-postgres` container (compose stack,
+container-network only). The app picks its backend from `DATABASE_URL`
+(`app/store.py`): set (compose) → Postgres via `app/dbstore.py`; unset (local
+dev) → the JSON files under `private/data/` via `app/datastore.py`.
 
-- Ryker's local edits (his machine) push to the remote.
-- Clizby's container edits (agent edits in his workspace) push to the remote.
+`private/data/*.json` are **seed fixtures + dev fallback** — they bootstrap an
+empty database on first boot (idempotent, first-boot only) and never carry
+real data once the database is live. Postgres DDL lives in `app/dbstore.py`;
+field conventions in `private/data/SCHEMA.md`.
 
-Both paths end in the same place — git is the single source of truth for the
-dashboard data files under `private/data/`.
+Writes (UI forms or the store API) land in Postgres and survive container
+rebuilds; the `pg_dump` backup scripts cover the DB. Verify a database:
 
-### Update workflow (conflict guard)
+    DATABASE_URL=postgresql://... private/.venv/bin/python private/scripts/check_db.py
+
+### Fixture/schema edit workflow (conflict guard)
+
+Git edits apply to the fixtures and schema, not live data:
 
 1. `git pull` **before** editing — land the other side's latest first.
 2. Edit whole files, not hand-picked diffs. The whole file is the record.
    Commit the canonical form (sorted keys, 2-space indent, trailing newline —
    `app/datastore.py` `dumps_json`) so diffs stay clean.
 3. One commit per logical change, then push.
-4. If both sides edited the same domain file, git conflicts — resolve by hand
+4. If both sides edited the same fixture file, git conflicts — resolve by hand
    (the JSON is small enough to read) and re-run the validator after merging:
    `python3 private/scripts/check_data.py`.
 5. Never renumber or reuse ids during a merge — that is how references break.
-
-Current status: the files are seed/sample fixtures that bootstrap the Postgres
-data layer (self-host infra card); real data never lands in the repo once the
-database is live. See `private/data/SCHEMA.md` for the schema + conventions.
 
 ## Branch conventions
 

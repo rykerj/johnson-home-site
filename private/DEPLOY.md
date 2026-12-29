@@ -52,6 +52,12 @@ pipeline, git-based updates)**: the app commits data changes back to the
 repo instead of relying on persistent disk. Until P2.4 lands, treat live
 writes as scratch; edit data via the repo (or re-apply after deploy).
 
+> **Resolved (card t_879cd68c, Dec 2026):** the compose path persists now —
+> the app writes to `johnson-postgres` whenever `DATABASE_URL` is set
+> (compose sets it); `private/data/*.json` remain the seed fixtures + local
+> dev fallback. The git-commit-back idea is retired: the database is the
+> store; git holds schema + fixtures. Verify with `scripts/check_db.py`.
+
 ## Verifying a deploy
 
 1. `curl https://<service>.onrender.com/health` → 200

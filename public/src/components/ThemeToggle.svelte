@@ -27,7 +27,7 @@
     }
     const meta = document.getElementById('theme-color');
     if (meta) {
-      meta.setAttribute('content', next === 'dark' ? '#1c1917' : '#faf7f2');
+      meta.setAttribute('content', next === 'dark' ? '#1c1a17' : '#f7f4ec');
     }
   }
 

@@ -1,0 +1,27 @@
+---
+/**
+ * Marquee ticker strip. Two identical groups slide -50% for a seamless
+ * loop (CSS in global.css); hover pauses; prefers-reduced-motion freezes
+ * it. The second group is aria-hidden so screen readers hear it once.
+ */
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="marquee">
+  <div class="marquee__track">
+    {[false, true].map((hidden) => (
+      <div class="marquee__group" aria-hidden={hidden ? 'true' : undefined}>
+        {items.map((item, i) => (
+          <Fragment>
+            {i > 0 && <span class="sep" aria-hidden="true">✦</span>}
+            <span>{item}</span>
+          </Fragment>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

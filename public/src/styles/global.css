@@ -716,3 +716,33 @@ button {
     max-width: none;
   }
 }
+/* ============================================================
+   Painterly blog post (Design 3/4 — [slug].astro)
+   Drop cap on the first paragraph (Caveat, terracotta) and squiggle
+   dividers between sections (markdown hr). Inherits the paper grain
+   from body::before; Kalam/Caveat load via Base 'painterly'.
+   ============================================================ */
+
+.painterly-post {
+  --pb-terra: var(--terracotta);
+}
+
+.painterly-post .prose header + p::first-letter {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 3.1em;
+  line-height: 0.8;
+  float: left;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--pb-terra);
+}
+
+.painterly-post .prose hr {
+  border: 0;
+  height: 12px;
+  margin: 2rem 0;
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 180px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12' viewBox='0 0 180 12'%3E%3Cpath d='M2 8 Q 14 2 26 7 T 50 7 T 74 6 T 98 8 T 122 6 T 146 8 T 170 6 Q 176 5 178 8' fill='none' stroke='%23c2643f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}

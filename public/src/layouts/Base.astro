@@ -9,9 +9,11 @@ interface Props {
   description?: string;
   /** Path of the nav section that owns this page, for aria-current highlighting. */
   nav?: 'home' | 'blog' | 'amway' | 'games' | 'widgets';
+  /** Loads the painterly handwriting fonts (blog pages only). */
+  painterly?: boolean;
 }
 
-const { title, description, nav } = Astro.props;
+const { title, description, nav, painterly } = Astro.props;
 
 /* Absolute og:image URL — social scrapers need a full URL, not a prefix
    relative path. Astro.site comes from astro.config (site: origin). */
@@ -36,6 +38,14 @@ const navItems = [
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
     />
+    {
+      painterly && (
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400&display=swap"
+        />
+      )
+    }
     <meta name="theme-color" id="theme-color" content="#f7f4ec" />
     <ViewTransitions />
     <script is:inline>

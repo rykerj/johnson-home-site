@@ -60,7 +60,16 @@ function hueOf(post: (typeof posts)[number]): string {
         markdown or MDX under <code>src/content/blog/</code> — edit them there
         and they rebuild on push.
       </p>
-      <span class="doodle doodle-squiggle" aria-hidden="true"></span>
+      <svg
+        class="squiggle-svg"
+        viewBox="0 0 180 14"
+        aria-hidden="true"
+        focusable="false"
+        ><path
+          class="squiggle-path"
+          d="M2 9 Q 14 3 26 8 T 50 8 T 74 7 T 98 9 T 122 7 T 146 9 T 170 7 Q 176 6 178 9"
+        /></svg
+      >
     </header>
 
     {
@@ -207,6 +216,10 @@ function hueOf(post: (typeof posts)[number]): string {
     background-repeat: repeat-x;
     background-size: 180px 12px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12' viewBox='0 0 180 12'%3E%3Cpath d='M2 8 Q 14 2 26 7 T 50 7 T 74 6 T 98 8 T 122 6 T 146 8 T 170 6 Q 176 5 178 8' fill='none' stroke='%23c2643f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .squiggle-svg {
+    margin: 0.75rem 0 0;
   }
 
   /* --- Year markers: highlighter swipes cycling 5 hues --- */

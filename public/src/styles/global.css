@@ -746,3 +746,198 @@ button {
   background-size: 180px 12px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12' viewBox='0 0 180 12'%3E%3Cpath d='M2 8 Q 14 2 26 7 T 50 7 T 74 6 T 98 8 T 122 6 T 146 8 T 170 6 Q 176 5 178 8' fill='none' stroke='%23c2643f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
+
+/* ============================================================
+   Eggs + motion polish (Design 4/4)
+   Konami CRT takeover, splatter burst, logo wiggle + toast, brand
+   hover drip, squiggle hover-draw. All vanilla CSS; JS lives in
+   lib/eggs.js (re-runs on astro:page-load).
+   ============================================================ */
+
+/* --- Brand hover drip (pure CSS) --- */
+.site-header .brand {
+  position: relative;
+}
+
+.site-header .brand::after {
+  content: '';
+  position: absolute;
+  left: 82%;
+  top: 70%;
+  width: 4px;
+  height: 9px;
+  border-radius: 0 0 4px 4px;
+  background: var(--terracotta);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header .brand:hover::after {
+    animation: brand-drip 1.1s ease-in forwards;
+  }
+}
+
+@keyframes brand-drip {
+  0% { opacity: 0; transform: translateY(0) scaleY(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(26px) scaleY(1.3); }
+}
+
+/* --- Brand wiggle (5th click) --- */
+.brand.wiggle {
+  animation: brand-wiggle 0.5s ease-in-out;
+}
+
+@keyframes brand-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-3deg); }
+  40% { transform: rotate(3deg); }
+  60% { transform: rotate(-2deg); }
+  80% { transform: rotate(2deg); }
+}
+
+/* --- Toast --- */
+#egg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 2rem;
+  transform: translate(-50%, 12px);
+  z-index: 10000;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Kalam', 'Caveat', cursive;
+  font-size: 1rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+#egg-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --- CRT takeover (Konami) --- */
+.crt-takeover {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.28) 0 2px,
+      transparent 2px 4px
+    ),
+    radial-gradient(120% 90% at 50% 50%, transparent 72%, rgba(0, 0, 0, 0.4) 100%);
+  mix-blend-mode: multiply;
+  animation: crt-flicker-takeover 0.9s steps(30) infinite;
+}
+
+.crt-takeover-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 3rem;
+  transform: translateX(-50%);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: #f2ecdc;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.4rem;
+}
+
+@keyframes crt-flicker-takeover {
+  0%, 100% { opacity: 0.9; }
+  7% { opacity: 0.98; }
+  14% { opacity: 0.82; }
+  21% { opacity: 0.94; }
+  50% { opacity: 0.88; }
+}
+
+/* Pixel-font swap while the takeover is live */
+html.crt-takeover body,
+html.crt-takeover .site-header .brand,
+html.crt-takeover .site-nav a {
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0.02em;
+}
+
+/* --- Splatter burst (asterisk egg) --- */
+.splat-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.splat-blob {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.2) rotate(-20deg);
+  animation: splat-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+@keyframes splat-pop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  70% { opacity: 0.95; }
+  100% { opacity: 0.9; transform: scale(1) rotate(0); }
+}
+
+.splat-drip {
+  position: absolute;
+  width: 5px;
+  height: 12px;
+  border-radius: 0 0 5px 5px;
+  opacity: 0;
+  animation: splat-drip-fall 1.7s ease-in forwards;
+}
+
+@keyframes splat-drip-fall {
+  0% { opacity: 0; transform: translateY(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(70vh); }
+}
+
+/* --- Squiggle hover-draw --- */
+.squiggle-svg {
+  display: block;
+  width: 180px;
+  height: 14px;
+  overflow: visible;
+}
+
+.squiggle-path {
+  fill: none;
+  stroke: var(--terracotta);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: var(--squiggle-len, 220);
+  stroke-dashoffset: var(--squiggle-len, 220);
+  transition: stroke-dashoffset 1.1s ease;
+}
+
+.pb-head:hover .squiggle-path,
+.squiggle-svg:hover .squiggle-path {
+  stroke-dashoffset: 0;
+}
+
+/* --- Reduced motion: eggs go static, no flicker/drip/wiggle --- */
+@media (prefers-reduced-motion: reduce) {
+  .crt-takeover { animation: none; }
+  .splat-blob { animation: none; opacity: 0.9; transform: none; }
+  .splat-drip { animation: none; opacity: 0; }
+  .brand.wiggle { animation: none; }
+  .site-header .brand:hover::after { animation: none; opacity: 0; }
+  .squiggle-path {
+    stroke-dashoffset: 0 !important;
+    transition: none;
+  }
+}

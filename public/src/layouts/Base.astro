@@ -169,5 +169,16 @@ const navItems = [
         document.addEventListener('astro:page-load', init);
       })();
     </script>
+    <script>
+      /* Eggs + motion polish (Design 4/4): Konami CRT takeover, brand
+         5x wiggle+toast, asterisk splatter, squiggle draw prep. Re-runs
+         after View Transition swaps. */
+      import { initEggs } from '../lib/eggs.js';
+      function init() {
+        initEggs();
+      }
+      init();
+      document.addEventListener('astro:page-load', init);
+    </script>
   </body>
 </html>

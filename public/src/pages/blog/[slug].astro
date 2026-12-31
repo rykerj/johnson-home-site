@@ -20,20 +20,23 @@ const { Content, headings } = await render(post);
   title={post.data.title}
   description={post.data.description ?? post.data.title}
   nav="blog"
+  painterly
 >
-  <article class="prose">
-    <header>
-      <h1>{post.data.title}</h1>
-      <p class="meta">
-        {post.data.date.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })}
-        {post.data.draft && <span class="badge">draft</span>}
-      </p>
-      {post.data.description && <p class="lede">{post.data.description}</p>}
-    </header>
-    <Content />
-  </article>
+  <div class="painterly-post">
+    <article class="prose">
+      <header>
+        <h1>{post.data.title}</h1>
+        <p class="meta">
+          {post.data.date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+          {post.data.draft && <span class="badge">draft</span>}
+        </p>
+        {post.data.description && <p class="lede">{post.data.description}</p>}
+      </header>
+      <Content />
+    </article>
+  </div>
 </Base>

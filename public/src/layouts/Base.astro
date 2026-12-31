@@ -11,9 +11,11 @@ interface Props {
   nav?: 'home' | 'blog' | 'amway' | 'games' | 'widgets';
   /** Arcade cabinet page (games): loads Press Start 2P + VT323. */
   arcade?: boolean;
+  /** Loads the painterly handwriting fonts (blog pages only). */
+  painterly?: boolean;
 }
 
-const { title, description, nav, arcade } = Astro.props;
+const { title, description, nav, arcade, painterly } = Astro.props;
 
 /* Absolute og:image URL — social scrapers need a full URL, not a prefix
    relative path. Astro.site comes from astro.config (site: origin). */
@@ -43,6 +45,14 @@ const navItems = [
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+        />
+      )
+    }
+    {
+      painterly && (
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400&display=swap"
         />
       )
     }

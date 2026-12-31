@@ -8,43 +8,276 @@ import Adventure from '../components/games/Adventure.svelte';
   title="Games"
   description="Small browser games — the porch light clicker and a short garage story. No tracking, no accounts."
   nav="games"
+  arcade
 >
-  <h1>Games</h1>
-  <p class="lede">
-    Small browser games, no tracking and no accounts. They degrade without
-    JavaScript: the text and buttons still render — only the clicking needs
-    JS. Built as Astro islands (Svelte), hydrated on scroll.
-  </p>
+  <div class="cabinet">
+    <div class="crt" aria-hidden="true"></div>
+    <header class="cab-head">
+      <h1>GAMES</h1>
+      <p class="cab-sub">
+        Small browser games, no tracking and no accounts. They degrade without
+        JavaScript: the text and buttons still render — only the clicking needs
+        JS. Built as Astro islands (Svelte), hydrated on scroll.
+      </p>
+    </header>
 
-  <section class="game-card">
-    <h2>Porch light clicker</h2>
-    <p>Click the porch light. That's the whole game. Milestones included.</p>
-    <Clicker client:visible />
-  </section>
+    <section class="cab-game" data-phosphor="amber">
+      <div class="bezel">
+        <span class="slot-light" aria-hidden="true"></span>
+        <h2>PORCH LIGHT CLICKER</h2>
+        <p>Click the porch light. That's the whole game. Milestones included.</p>
+        <div class="screen">
+          <Clicker client:visible />
+        </div>
+      </div>
+    </section>
 
-  <section class="game-card">
-    <h2>The garage</h2>
-    <p>
-      A short text adventure with three endings, written for the Saturday the
-      door stuck. Pick a path; the story follows.
-    </p>
-    <Adventure client:visible />
-  </section>
+    <section class="cab-game" data-phosphor="green">
+      <div class="bezel">
+        <span class="slot-light" aria-hidden="true"></span>
+        <h2>THE GARAGE</h2>
+        <p>
+          A short text adventure with three endings, written for the Saturday the
+          door stuck. Pick a path; the story follows.
+        </p>
+        <div class="screen">
+          <Adventure client:visible />
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .game-card {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    border: 1px solid var(--line);
+  /* ============================================================
+     Arcade cabinet — games page (Design 2/4)
+     Near-black cabinet, CRT scanlines + flicker, bezel cards with
+     inner glow, slot light, click flash. Phosphor accents per game.
+     ============================================================ */
+
+  .cabinet {
+    --cab-ink: #17141f;
+    --cab-edge: #2a2536;
+    --cab-face: #1e1a29;
+    --phos: var(--ochre); /* amber */
+    position: relative;
+    margin: 2rem 0;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.5rem);
+    border: 1px solid var(--cab-edge);
     border-radius: var(--radius);
-    background: var(--surface);
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+      var(--cab-ink);
+    color: #f2ecdc;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 18px 50px -30px rgba(23, 20, 31, 0.9);
   }
-  .game-card h2 {
-    margin: 0 0 0.25rem;
+
+  /* --- CRT scanline + flicker overlay (pure CSS, aria-hidden) --- */
+  .crt {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0 1px,
+        transparent 1px 3px
+      ),
+      radial-gradient(120% 90% at 50% 50%, transparent 70%, rgba(0, 0, 0, 0.35) 100%);
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+    animation: crt-flicker 6s steps(60) infinite;
   }
-  .game-card > p {
-    color: var(--ink-soft);
+
+  @keyframes crt-flicker {
+    0%, 100% { opacity: 0.55; }
+    3% { opacity: 0.6; }
+    6% { opacity: 0.5; }
+    9% { opacity: 0.58; }
+    12% { opacity: 0.54; }
+    50% { opacity: 0.56; }
+    53% { opacity: 0.5; }
+  }
+
+  .crt::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(255, 255, 255, 0.05),
+      transparent
+    );
+    animation: crt-sweep 9s linear infinite;
+  }
+
+  @keyframes crt-sweep {
+    0% { top: -120px; }
+    100% { top: 110%; }
+  }
+
+  /* --- Cabinet head --- */
+  .cab-head { position: relative; z-index: 1; }
+
+  .cab-head h1 {
+    font-family: 'Press Start 2P', 'Fraunces', Georgia, serif;
+    font-size: clamp(1.4rem, 5vw, 2.4rem);
+    letter-spacing: 0.06em;
+    color: var(--phos);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--phos) 55%, transparent);
     margin: 0 0 1rem;
   }
+
+  .cab-sub {
+    font-family: 'VT323', ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: #cfc6b4;
+    max-width: 60ch;
+    margin: 0 0 0.5rem;
+  }
+
+  /* --- Game bezel cards --- */
+  .cab-game {
+    position: relative;
+    z-index: 1;
+    margin-top: 2.25rem;
+  }
+
+  .cab-game[data-phosphor='green'] { --phos: var(--sage); }
+
+  .bezel {
+    --bezel-border: color-mix(in srgb, var(--phos) 45%, #2a2536);
+    position: relative;
+    padding: 1.5rem;
+    border: 3px solid var(--bezel-border);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--cab-face);
+    box-shadow:
+      inset 0 0 24px color-mix(in srgb, var(--phos) 14%, transparent),
+      inset 0 2px 0 rgba(255, 255, 255, 0.05),
+      0 10px 30px -22px rgba(0, 0, 0, 0.9);
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .bezel h2 {
+    font-family: 'Press Start 2P', 'Fraunces', Georgia, serif;
+    font-size: clamp(0.8rem, 2.4vw, 1.05rem);
+    letter-spacing: 0.05em;
+    color: var(--phos);
+    text-shadow: 0 0 12px color-mix(in srgb, var(--phos) 45%, transparent);
+    margin: 0 0 0.5rem;
+  }
+
+  .bezel > p {
+    font-family: 'VT323', ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 1.2rem;
+    color: #cfc6b4;
+    margin: 0 0 1rem;
+  }
+
+  /* Screen well — the island sits inside a lit glass panel */
+  .screen {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--phos) 30%, #2a2536);
+    border-radius: var(--radius);
+    background: #120f1a;
+    padding: 1rem;
+    box-shadow:
+      inset 0 0 18px color-mix(in srgb, var(--phos) 10%, transparent),
+      inset 0 0 60px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+  }
+
+  .screen :global(*) { --ink-soft: #cfc6b4; }
+
+  /* Hover = coin-press sink + slot light blink (pointer devices only) */
+  @media (hover: hover) and (pointer: fine) {
+    .cab-game:hover .bezel {
+      transform: translateY(3px) scale(0.995);
+      border-color: color-mix(in srgb, var(--phos) 75%, #2a2536);
+      box-shadow:
+        inset 0 0 30px color-mix(in srgb, var(--phos) 22%, transparent),
+        inset 0 2px 0 rgba(255, 255, 255, 0.05),
+        0 6px 18px -18px rgba(0, 0, 0, 0.9);
+    }
+    .cab-game:hover .slot-light {
+      animation: slot-blink 0.9s steps(2) infinite;
+    }
+  }
+
+  .slot-light {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--phos) 30%, #2a2536);
+    border: 1px solid color-mix(in srgb, var(--phos) 50%, #2a2536);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--phos) 30%, transparent);
+  }
+
+  @keyframes slot-blink {
+    0%, 100% {
+      background: var(--phos);
+      box-shadow: 0 0 12px var(--phos);
+    }
+    50% {
+      background: color-mix(in srgb, var(--phos) 25%, #2a2536);
+      box-shadow: 0 0 4px color-mix(in srgb, var(--phos) 25%, transparent);
+    }
+  }
+
+  /* Click flash — JS toggles .flash on the bezel for ~250ms */
+  .bezel.flash::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--phos) 30%, transparent);
+    animation: flash-fade 250ms ease-out forwards;
+  }
+
+  @keyframes flash-fade {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  /* --- Reduced motion: no flicker, sweep, blink or flash --- */
+  @media (prefers-reduced-motion: reduce) {
+    .crt { animation: none; opacity: 0.5; }
+    .crt::after { animation: none; display: none; }
+    .slot-light { animation: none !important; }
+    .bezel.flash::after { animation: none; opacity: 0; }
+  }
+
+  /* --- Small screens --- */
+  @media (max-width: 480px) {
+    .cabinet { padding: 1.25rem 1rem; }
+    .bezel { padding: 1.1rem; }
+    .cab-head h1 { letter-spacing: 0.02em; }
+  }
 </style>
+
+<script is:inline>
+  // Click flash on the bezel (visual only — no audio dependency).
+  document.querySelectorAll('.bezel').forEach((bezel) => {
+    bezel.addEventListener('pointerdown', () => {
+      bezel.classList.add('flash');
+      setTimeout(() => bezel.classList.remove('flash'), 300);
+    });
+  });
+</script>

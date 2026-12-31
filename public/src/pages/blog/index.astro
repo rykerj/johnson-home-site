@@ -15,61 +15,286 @@ for (const post of posts) {
   if (!years.has(year)) years.set(year, []);
   years.get(year).push(post);
 }
+
+/* Tag -> hue family (Design 3/4 spec): the accent palette is terracotta,
+   ochre, sage, wash-blue #5b7fa6 and plum #7a5b8e. Tags map onto them so a
+   post's primary tag tints its date chip and title hover. */
+const TAG_HUE: Record<string, string> = {
+  family: 'terracotta',
+  yard: 'terracotta',
+  recipes: 'ochre',
+  tools: 'ochre',
+  site: 'sage',
+  build: 'sage',
+  projects: 'sage',
+  photo: 'wash',
+  welcome: 'plum',
+};
+
+function hueOf(post: (typeof posts)[number]): string {
+  for (const tag of post.data.tags) {
+    if (TAG_HUE[tag]) return TAG_HUE[tag];
+  }
+  return 'terracotta';
+}
 ---
 
 <Base
   title="Blog"
   description="All posts from the Johnson family blog."
   nav="blog"
+  painterly
 >
-  <h1>Blog</h1>
-  <p class="lede">
-    Everything we've written, newest first. Posts live in the repo as
-    markdown or MDX under <code>src/content/blog/</code> — edit them there and
-    they rebuild on push.
-  </p>
+  <div class="pb-index">
+    <div class="wash" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+      <span class="blob blob-c"></span>
+    </div>
 
-  {
-    posts.length === 0 && (
-      <p class="meta">
-        No posts yet — drop a <code>.md</code> or <code>.mdx</code> file into
-        <code>src/content/blog/</code>.
+    <header class="pb-head">
+      <span class="doodle doodle-star" aria-hidden="true">&#10035;</span>
+      <h1>Blog</h1>
+      <p class="lede pb-lede">
+        Everything we've written, newest first. Posts live in the repo as
+        markdown or MDX under <code>src/content/blog/</code> — edit them there
+        and they rebuild on push.
       </p>
-    )
+      <svg
+        class="squiggle-svg"
+        viewBox="0 0 180 14"
+        aria-hidden="true"
+        focusable="false"
+        ><path
+          class="squiggle-path"
+          d="M2 9 Q 14 3 26 8 T 50 8 T 74 7 T 98 9 T 122 7 T 146 9 T 170 7 Q 176 6 178 9"
+        /></svg
+      >
+    </header>
+
+    {
+      posts.length === 0 && (
+        <p class="meta">
+          No posts yet — drop a <code>.md</code> or <code>.mdx</code> file into
+          <code>src/content/blog/</code>.
+        </p>
+      )
+    }
+
+    {[...years.entries()].map(([year, items], yi) => (
+      <section class="post-year">
+        <h2 class="group-year" data-hue={yi % 5}>
+          {year}
+        </h2>
+        <ul class="post-list">
+          {
+            items.map((post) => (
+              <li data-hue={hueOf(post)}>
+                <span class="post-date">
+                  {post.data.date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </span>
+                <a class="post-title" href={withBase(`/blog/${post.id}/`)}>
+                  {post.data.title}
+                </a>
+                {post.data.description && (
+                  <span class="post-desc">— {post.data.description}</span>
+                )}
+                <span class="post-read">{readMinutes(post.body)} min read</span>
+                {post.data.tags.length > 0 && (
+                  <span class="post-tags">
+                    {post.data.tags.map((tag) => (
+                      <span class="tag" data-hue={TAG_HUE[tag] ?? ''}>
+                        #{tag}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <span class="squiggle-div" aria-hidden="true"></span>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  /* ============================================================
+     Painterly blog index (Design 3/4)
+     Five-hue wash (terracotta / ochre / sage / wash-blue / plum),
+     clipped blobs, hue-cycled year markers, tag-tinted accents,
+     squiggle dividers, doodle asterisk. Kalam for the lede.
+     ============================================================ */
+
+  .pb-index {
+    position: relative;
+    --pb-terra: var(--terracotta);
+    --pb-ochre: var(--ochre);
+    --pb-sage: var(--sage);
+    --pb-wash: #5b7fa6;
+    --pb-plum: #7a5b8e;
   }
 
-  {[...years.entries()].map(([year, items]) => (
-    <section class="post-year">
-      <h2 class="group-year">{year}</h2>
-      <ul class="post-list">
-        {
-          items.map((post) => (
-            <li>
-              <span class="post-date">
-                {post.data.date.toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </span>
-              <a class="post-title" href={withBase(`/blog/${post.id}/`)}>
-                {post.data.title}
-              </a>
-              {post.data.description && (
-                <span class="post-desc">— {post.data.description}</span>
-              )}
-              <span class="post-read">{readMinutes(post.body)} min read</span>
-              {post.data.tags.length > 0 && (
-                <span class="post-tags">
-                  {post.data.tags.map((tag) => (
-                    <span class="tag">#{tag}</span>
-                  ))}
-                </span>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  ))}
-</Base>
+  /* --- Wash: 3 blobs clipped inside the index, no bleed --- */
+  .wash {
+    position: absolute;
+    inset: -2rem 0 auto;
+    height: 340px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(46px);
+    opacity: 0.32;
+  }
+
+  .blob-a {
+    width: 260px;
+    height: 260px;
+    left: -60px;
+    top: -40px;
+    background: var(--pb-terra);
+  }
+
+  .blob-b {
+    width: 220px;
+    height: 220px;
+    right: -40px;
+    top: 60px;
+    background: var(--pb-sage);
+  }
+
+  .blob-c {
+    width: 180px;
+    height: 180px;
+    left: 40%;
+    top: 140px;
+    background: var(--pb-wash);
+  }
+
+  /* --- Head --- */
+  .pb-head {
+    position: relative;
+    z-index: 1;
+  }
+
+  .pb-head h1 {
+    position: relative;
+  }
+
+  .pb-lede {
+    font-family: 'Kalam', 'Inter', sans-serif;
+    font-weight: 300;
+  }
+
+  /* Doodle asterisk — handwritten ✳ near the title */
+  .doodle-star {
+    position: absolute;
+    top: -1.6rem;
+    right: 1.2rem;
+    font-family: 'Caveat', cursive;
+    font-size: 2.4rem;
+    color: var(--pb-plum);
+    transform: rotate(14deg);
+    opacity: 0.8;
+  }
+
+  .doodle-squiggle {
+    display: block;
+    width: 180px;
+    height: 12px;
+    margin: 0.75rem 0 0;
+    background-repeat: repeat-x;
+    background-size: 180px 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12' viewBox='0 0 180 12'%3E%3Cpath d='M2 8 Q 14 2 26 7 T 50 7 T 74 6 T 98 8 T 122 6 T 146 8 T 170 6 Q 176 5 178 8' fill='none' stroke='%23c2643f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .squiggle-svg {
+    margin: 0.75rem 0 0;
+  }
+
+  /* --- Year markers: highlighter swipes cycling 5 hues --- */
+  .group-year {
+    --hue: var(--pb-terra);
+    display: inline-block;
+    padding: 0.05em 0.4em;
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--hue) 38%, transparent),
+      color-mix(in srgb, var(--hue) 22%, transparent)
+    );
+    border-radius: 0.5em 0.15em 0.6em 0.2em;
+    transform: rotate(-1deg);
+    color: color-mix(in srgb, var(--hue) 55%, var(--ink));
+  }
+
+  .group-year[data-hue='0'] { --hue: var(--pb-terra); }
+  .group-year[data-hue='1'] { --hue: var(--pb-ochre); }
+  .group-year[data-hue='2'] { --hue: var(--pb-sage); }
+  .group-year[data-hue='3'] { --hue: var(--pb-wash); }
+  .group-year[data-hue='4'] { --hue: var(--pb-plum); }
+
+  /* --- Tag accents: per-li hue drives date chip + title hover --- */
+  .post-list li[data-hue='terracotta'] { --li-hue: var(--pb-terra); }
+  .post-list li[data-hue='ochre'] { --li-hue: var(--pb-ochre); }
+  .post-list li[data-hue='sage'] { --li-hue: var(--pb-sage); }
+  .post-list li[data-hue='wash'] { --li-hue: var(--pb-wash); }
+  .post-list li[data-hue='plum'] { --li-hue: var(--pb-plum); }
+
+  .post-date {
+    color: color-mix(in srgb, var(--li-hue, var(--pb-terra)) 70%, var(--ink));
+  }
+
+  .post-title {
+    transition: color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .post-title:hover {
+      color: var(--li-hue, var(--pb-terra));
+    }
+  }
+
+  /* Tag chips carry their own hue */
+  .tag[data-hue='terracotta'] { --li-hue: var(--pb-terra); }
+  .tag[data-hue='ochre'] { --li-hue: var(--pb-ochre); }
+  .tag[data-hue='sage'] { --li-hue: var(--pb-sage); }
+  .tag[data-hue='wash'] { --li-hue: var(--pb-wash); }
+  .tag[data-hue='plum'] { --li-hue: var(--pb-plum); }
+
+  .tag {
+    color: color-mix(in srgb, var(--li-hue, var(--pb-terra)) 70%, var(--ink));
+    background: color-mix(in srgb, var(--li-hue, var(--pb-terra)) 12%, transparent);
+    border-radius: 0.4em 0.4em 0.4em 0.1em;
+    padding: 0.05em 0.45em;
+    display: inline-block;
+  }
+
+  /* --- Squiggle divider between year groups --- */
+  .squiggle-div {
+    display: block;
+    height: 12px;
+    margin: 1.5rem 0 0;
+    background-repeat: repeat-x;
+    background-size: 180px 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12' viewBox='0 0 180 12'%3E%3Cpath d='M2 8 Q 14 2 26 7 T 50 7 T 74 6 T 98 8 T 122 6 T 146 8 T 170 6 Q 176 5 178 8' fill='none' stroke='%23c2643f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    opacity: 0.7;
+  }
+
+  @media (max-width: 480px) {
+    .wash { height: 260px; }
+    .blob-a { width: 180px; height: 180px; }
+    .blob-b { width: 150px; height: 150px; }
+    .blob-c { width: 120px; height: 120px; }
+    .doodle-star { right: 0.4rem; font-size: 2rem; }
+  }
+</style>

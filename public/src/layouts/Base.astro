@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ViewTransitions } from 'astro:transitions';
 import { withBase } from '../lib/links.js';
 import ThemeToggle from '../components/ThemeToggle.svelte';
 
@@ -8,9 +9,13 @@ interface Props {
   description?: string;
   /** Path of the nav section that owns this page, for aria-current highlighting. */
   nav?: 'home' | 'blog' | 'amway' | 'games' | 'widgets';
+  /** Arcade cabinet page (games): loads Press Start 2P + VT323. */
+  arcade?: boolean;
+  /** Loads the painterly handwriting fonts (blog pages only). */
+  painterly?: boolean;
 }
 
-const { title, description, nav } = Astro.props;
+const { title, description, nav, arcade, painterly } = Astro.props;
 
 /* Absolute og:image URL — social scrapers need a full URL, not a prefix
    relative path. Astro.site comes from astro.config (site: origin). */
@@ -33,9 +38,26 @@ const navItems = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
     />
-    <meta name="theme-color" id="theme-color" content="#faf7f2" />
+    {
+      arcade && (
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+        />
+      )
+    }
+    {
+      painterly && (
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400&display=swap"
+        />
+      )
+    }
+    <meta name="theme-color" id="theme-color" content="#f7f4ec" />
+    <ViewTransitions />
     <script is:inline>
       /* Theme bootstrap: apply the saved (manual) theme before first paint,
          and sync theme-color with the effective scheme. No data-theme
@@ -54,7 +76,7 @@ const navItems = [
           }
           var meta = document.getElementById('theme-color');
           if (meta) {
-            meta.setAttribute('content', theme === 'dark' ? '#1c1917' : '#faf7f2');
+            meta.setAttribute('content', theme === 'dark' ? '#1c1a17' : '#f7f4ec');
           }
           /* Keep theme-color honest when the OS scheme flips mid-session
              (auto mode only; a pinned theme is owned by the toggle). */
@@ -63,7 +85,7 @@ const navItems = [
             if (document.documentElement.hasAttribute('data-theme')) return;
             var m = document.getElementById('theme-color');
             if (m) {
-              m.setAttribute('content', mq.matches ? '#1c1917' : '#faf7f2');
+              m.setAttribute('content', mq.matches ? '#1c1a17' : '#f7f4ec');
             }
           });
         } catch (e) {
@@ -112,5 +134,51 @@ const navItems = [
         </p>
       </div>
     </footer>
+    <script is:inline>
+      /* Scroll reveals — one-shot IntersectionObserver: fade + rise,
+         transform-only (height reserved, no CLS). Reduced motion or no
+         observer support → everything is simply visible. Re-runs after
+         View Transition swaps via astro:page-load. */
+      (function () {
+        var init = function () {
+          var els = document.querySelectorAll('[data-reveal]');
+          if (!els.length) return;
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce || !('IntersectionObserver' in window)) {
+            els.forEach(function (el) {
+              el.classList.add('is-revealed');
+            });
+            return;
+          }
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-revealed');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -40px' }
+          );
+          els.forEach(function (el) {
+            if (!el.classList.contains('is-revealed')) io.observe(el);
+          });
+        };
+        init();
+        document.addEventListener('astro:page-load', init);
+      })();
+    </script>
+    <script>
+      /* Eggs + motion polish (Design 4/4): Konami CRT takeover, brand
+         5x wiggle+toast, asterisk splatter, squiggle draw prep. Re-runs
+         after View Transition swaps. */
+      import { initEggs } from '../lib/eggs.js';
+      function init() {
+        initEggs();
+      }
+      init();
+      document.addEventListener('astro:page-load', init);
+    </script>
   </body>
 </html>

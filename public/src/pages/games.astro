@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Clicker from '../components/games/Clicker.svelte';
 import Adventure from '../components/games/Adventure.svelte';
+import GardenDash3D from '../components/games/GardenDash3D.svelte';
 ---
 
 <Base
@@ -42,6 +43,20 @@ import Adventure from '../components/games/Adventure.svelte';
         </p>
         <div class="screen">
           <Adventure client:visible />
+        </div>
+      </div>
+    </section>
+
+    <section class="cab-game" data-phosphor="tomato">
+      <div class="bezel">
+        <span class="slot-light" aria-hidden="true"></span>
+        <h2>GARDEN DASH 3D</h2>
+        <p>
+          Dash the fence line from the porch to the garden beds. Grab the harvest,
+          jump the sprinklers, dodge the mice — and the flamingo judges your streak.
+        </p>
+        <div class="screen">
+          <GardenDash3D client:visible />
         </div>
       </div>
     </section>
@@ -152,6 +167,7 @@ import Adventure from '../components/games/Adventure.svelte';
   }
 
   .cab-game[data-phosphor='green'] { --phos: var(--sage); }
+  .cab-game[data-phosphor='tomato'] { --phos: #e06a4a; }
 
   .bezel {
     --bezel-border: color-mix(in srgb, var(--phos) 45%, #2a2536);
